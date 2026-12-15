@@ -75,7 +75,10 @@ fun AppRoot(state: AppState) {
     Scaffold(
         topBar = {
             if (current == Screen.HOME) {
-                LargeTopAppBar(title = { Text(current.title, fontWeight = FontWeight.Bold) })
+                // Kompakte Titelleiste: die große Variante verschenkt oben viel Platz
+                TopAppBar(title = {
+                    Text(current.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                })
             } else {
                 TopAppBar(
                     title = {
