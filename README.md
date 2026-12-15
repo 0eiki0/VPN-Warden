@@ -1,37 +1,167 @@
 <p align="center"><img src="docs/logo.png" alt="VPN Warden icons" width="640"></p>
 
-# VPN Warden
+<h1 align="center">VPN Warden</h1>
 
-An Android app that connects to your own **WireGuard®** server and switches the VPN on and off
-automatically depending on the network you are in – and keeps it running.
+<p align="center">
+  <b>Your own WireGuard® VPN – switched on and off automatically, depending on where you are.</b><br>
+  On at the café, off at home, on again on mobile data. And if the VPN drops, the kill switch stops anything from leaking.
+</p>
 
-The app is available in **English** and **German** and follows the phone's language. On Android 13+
-you can also pick the language per app under *Settings → Apps → VPN Warden → Language*.
+<p align="center">
+  <a href="https://github.com/0eiki0/vpn-warden/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/0eiki0/vpn-warden?label=download&style=for-the-badge"></a>
+  <img alt="Android 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white">
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue?style=for-the-badge"></a>
+</p>
 
-> 🇩🇪 Eine ausführliche deutsche Anleitung gibt es unter [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+<p align="center">
+  <b>English</b> · <a href="README.de.md">Deutsch</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/en/home.png" width="280" alt="Home screen: protected">
+  &nbsp;
+  <img src="docs/screenshots/en/home-dark.png" width="280" alt="Home screen in dark mode">
+</p>
+
+---
+
+## Why VPN Warden?
+
+The official WireGuard app connects – but it doesn't know *where* you are. VPN Warden does:
+
+- 🏠 **At home** on your own Wi-Fi → VPN **off**, full speed, local devices reachable
+- ☕ **On public Wi-Fi** (café, hotel, train, airport) → VPN **on**, automatically
+- 📶 **On mobile data** → your choice: on, off or unchanged
+- 🛑 **If the VPN drops** → internet is **blocked** until the tunnel is back (kill switch)
+- 🔁 **Always running** → survives reboots, app updates and Android's battery saver
+
+No tracking, no ads, no account, no cloud. Your keys never leave your phone.
 
 ## Download
 
-**➡️ [Latest release](https://github.com/0eiki0/vpn-warden/releases/latest)** – open the
+**➡️ [Download the latest release](https://github.com/0eiki0/vpn-warden/releases/latest)** – open
 `VPN-Warden-x.y.z.apk` on your phone and allow installation from this source.
 
-Requires Android 12 or newer, 64-bit ARM (all current phones, e.g. Google Pixel).
+- Android 12 or newer, 64-bit ARM (all current phones, e.g. Google Pixel, Samsung Galaxy)
+- You need your own WireGuard server (e.g. [wg-easy](https://github.com/wg-easy/wg-easy), a FRITZ!Box, a router or a VPS)
+- The app speaks **English** and **German** and follows your phone's language. On Android 13+ you can
+  also choose the language per app under *Settings → Apps → VPN Warden → Language*.
 
-## Features
+---
 
-- **Multiple connections** – import via QR code, `.conf` file or text (same format as the official WireGuard app)
-- **Automatic rules** – per network decide *on / off / unchanged* and *which* connection:
-  - trusted Wi-Fi networks → VPN off (only password-protected networks count)
-  - untrusted Wi-Fi networks → VPN on, with a chosen connection per network
-  - any other Wi-Fi, mobile data – each configurable
-- **Kill switch** – blocks all internet traffic (IPv4 + IPv6) while a VPN should be active but isn't
-- **Always running** – foreground service, start on boot, automatic reconnect, watchdog,
-  support for Android's *Always-on VPN*
-- **Leak warning** – warns if a configuration does not route all traffic through the tunnel
-- Quick Settings tile, status notification, event log
-- No tracking, no ads, no accounts. Nothing leaves your phone except your VPN traffic.
+## A tour of the app
 
-## Permissions
+### One big button
+
+The home screen shows everything at a glance:
+
+- **Big power button** – tap to connect or disconnect
+- **Status** – *Protected*, *Not connected*, *Partially protected* or *Internet blocked*
+- **Connection picker** – switch between your servers (e.g. *Home* and *Office*) with one tap
+- **Current network** and whether the **automation** is on
+- Shortcuts to all settings, permissions and the event log
+
+Also included: a **Quick Settings tile** to toggle the VPN from the notification shade, and a
+**permanent status notification**.
+
+### Kill switch – nothing slips through
+
+<img src="docs/screenshots/en/kill-switch.png" width="260" align="right" alt="Kill switch active">
+
+If a VPN *should* be on – by rule or because you switched it on – but the connection isn't up
+(server unreachable, connection lost, switching between servers), VPN Warden **blocks all internet
+traffic (IPv4 + IPv6)** until the tunnel is back.
+
+The home screen turns red: **Internet blocked**. Disconnecting manually or a "VPN off" rule lifts
+the block immediately.
+
+<br clear="right">
+
+### Multiple connections
+
+<p>
+  <img src="docs/screenshots/en/connections.png" width="260" alt="List of connections">
+  &nbsp;
+  <img src="docs/screenshots/en/connection-details.png" width="260" alt="Connection details">
+</p>
+
+- Add as many WireGuard connections as you like
+- Import via **QR code** (e.g. from wg-easy or your router), a **`.conf` file**, or by **pasting the text** –
+  the same format as the official WireGuard app
+- Details for every connection: server, own address, DNS, routed networks
+- **Leak warning**: if a configuration doesn't send *all* traffic through the tunnel (e.g. `0.0.0.0/0`
+  is missing from *AllowedIPs*), the app tells you exactly what goes around the VPN
+
+### Automation – the right VPN in the right place
+
+<p>
+  <img src="docs/screenshots/en/automation.png" width="260" alt="Automation rules">
+  &nbsp;
+  <img src="docs/screenshots/en/untrusted-wifi.png" width="260" alt="Untrusted Wi-Fi networks">
+</p>
+
+Decide for every kind of network whether the VPN should be **on**, **off** or **left unchanged** –
+and *which* connection to use:
+
+| Network | Typical setting |
+|---|---|
+| **Trusted Wi-Fi** (e.g. your home network) | VPN **off** |
+| **Untrusted Wi-Fi** (hotel, café, airport …) | VPN **on** – with a connection chosen *per network* |
+| **Any other Wi-Fi** | on / off / unchanged |
+| **Mobile data** | on / off / unchanged |
+
+🔒 **Safety first:** only password-protected Wi-Fi networks can be trusted. An *open* Wi-Fi with the
+same name as your home network always counts as unknown – nobody can trick the app into turning the VPN
+off by imitating your network name.
+
+The rules apply on every network change. If you switch manually, that applies until the next network change.
+
+### Always running
+
+<p>
+  <img src="docs/screenshots/en/persistence.png" width="260" alt="Persistence settings">
+  &nbsp;
+  <img src="docs/screenshots/en/permissions.png" width="260" alt="Permissions">
+</p>
+
+- **Foreground service** with a permanent notification – Android doesn't kill it
+- **Autostart** after rebooting the phone and after app updates
+- **Automatic reconnect** if the connection drops (2 s … 60 s back-off)
+- **Watchdog** every 15 minutes restarts the service if it was stopped anyway
+- Support for Android's **Always-on VPN**
+- A **permissions page** shows what is still missing and takes you to the right setting with one tap
+
+### Event log – see what happened and why
+
+<img src="docs/screenshots/en/log.png" width="260" align="right" alt="Event log">
+
+Every switch is logged with time and reason – e.g. *"VPN ON 'Home' – Wi-Fi 'Coffee-Shop' is an
+unknown Wi-Fi"* or *"VPN OFF – Wi-Fi 'Home-WiFi' is trusted"*. So you always know why the VPN is on
+or off.
+
+The log stays on the phone and is only kept in memory.
+
+<br clear="right">
+
+---
+
+## Getting started
+
+1. **Install** the APK (see [Download](#download)).
+2. **Add a connection:** *Connections* → *Scan QR code*, *Import .conf file* or *Enter text*.
+3. **Tap the big button** and confirm Android's VPN request.
+4. Open **Permissions** and grant everything (✅): notifications, precise location *"Allow all the time"*,
+   location service on, no battery optimization.
+5. Open **Automation**, switch on *Automatic rules* and add your home Wi-Fi under *Trusted Wi-Fi networks*.
+6. Optional: **Persistence** → turn on the **kill switch** and set up Android's **Always-on VPN**.
+
+> 💡 Only turn on Android's *"Block connections without VPN"* if you don't use any "VPN off" rule –
+> otherwise you will have no internet on your home Wi-Fi.
+
+## Privacy & permissions
+
+VPN Warden has **no tracking, no ads, no analytics and no account**. Nothing leaves your phone except
+your own VPN traffic. Your WireGuard keys are excluded from cloud backups and device transfers.
 
 | Permission | Why |
 |---|---|
@@ -39,6 +169,27 @@ Requires Android 12 or newer, 64-bit ARM (all current phones, e.g. Google Pixel)
 | Precise location, *Allow all the time* | Android only reveals the Wi-Fi name (SSID) to apps with this permission. Location is never stored or sent. |
 | Notifications | permanent status notification |
 | Ignore battery optimizations | so Android does not stop the app |
+
+## FAQ
+
+**Do I need a server?**
+Yes – VPN Warden is a *client*. It connects to your own WireGuard server (wg-easy, FRITZ!Box, OpenWrt, a VPS …).
+
+**Can I use my existing WireGuard configuration?**
+Yes. Same format as the official WireGuard app – scan the QR code or import the `.conf` file.
+
+**Why does the app want my location?**
+Since Android 8.1, apps can only read the Wi-Fi name with location permission. VPN Warden only reads the
+Wi-Fi name – it never stores or sends your location.
+
+**Can I run two VPNs at the same time?**
+No, Android only allows one VPN at a time. If a rule needs a different connection than the one
+running, VPN Warden switches automatically.
+
+**Is it on Google Play?**
+No, VPN Warden is distributed via GitHub Releases. Every release is signed with the same key – see below.
+
+---
 
 ## Verify the download
 
@@ -63,7 +214,8 @@ Without a signing key the result is an **unsigned** APK in `app/build/outputs/ap
 To sign locally, place `keystore/release.jks` and `keystore/keystore.properties`
 (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) in the project – the folder is ignored by git.
 
-## Releases (maintainers)
+<details>
+<summary><b>Releases (maintainers)</b></summary>
 
 Releases are built and published automatically by GitHub Actions
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)). Start a release either way:
@@ -75,6 +227,8 @@ Releases are built and published automatically by GitHub Actions
 The workflow derives the version from the tag (versionCode = major·10000 + minor·100 + patch), signs the APK with the key stored in the
 repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`),
 checks the certificate fingerprint and attaches the APK to a new release.
+
+</details>
 
 ## Third-party software
 

@@ -1,0 +1,254 @@
+<p align="center"><img src="docs/logo.png" alt="VPN Warden Symbole" width="640"></p>
+
+<h1 align="center">VPN Warden</h1>
+
+<p align="center">
+  <b>Dein eigenes WireGuard®-VPN – automatisch ein- und ausgeschaltet, je nachdem wo du bist.</b><br>
+  Im Café an, zuhause aus, im Mobilfunk wieder an. Und fällt das VPN aus, sorgt die Sperre dafür, dass nichts durchrutscht.
+</p>
+
+<p align="center">
+  <a href="https://github.com/0eiki0/vpn-warden/releases/latest"><img alt="Neueste Version" src="https://img.shields.io/github/v/release/0eiki0/vpn-warden?label=download&style=for-the-badge"></a>
+  <img alt="Android 12+" src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white">
+  <a href="LICENSE"><img alt="Lizenz: Apache 2.0" src="https://img.shields.io/badge/Lizenz-Apache%202.0-blue?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <b>Deutsch</b>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/de/home.png" width="280" alt="Startseite: geschützt">
+  &nbsp;
+  <img src="docs/screenshots/de/home-dark.png" width="280" alt="Startseite im dunklen Design">
+</p>
+
+---
+
+## Warum VPN Warden?
+
+Die offizielle WireGuard-App verbindet – aber sie weiß nicht, *wo* du gerade bist. VPN Warden schon:
+
+- 🏠 **Zuhause** im eigenen WLAN → VPN **aus**, volle Geschwindigkeit, Geräte im Heimnetz erreichbar
+- ☕ **Im fremden WLAN** (Café, Hotel, Zug, Flughafen) → VPN **an**, ganz automatisch
+- 📶 **Im Mobilfunk** → wie du willst: an, aus oder unverändert
+- 🛑 **Fällt das VPN aus** → das Internet wird **gesperrt**, bis der Tunnel wieder steht (Kill-Switch)
+- 🔁 **Läuft dauerhaft** → übersteht Neustarts, App-Updates und Androids Akku-Sparmodus
+
+Kein Tracking, keine Werbung, kein Konto, keine Cloud. Deine Schlüssel verlassen nie dein Handy.
+
+## Download
+
+**➡️ [Neueste Version herunterladen](https://github.com/0eiki0/vpn-warden/releases/latest)** –
+`VPN-Warden-x.y.z.apk` am Handy öffnen und die Installation aus dieser Quelle erlauben.
+
+- Android 12 oder neuer, 64-Bit-ARM (alle aktuellen Handys, z. B. Google Pixel, Samsung Galaxy)
+- Du brauchst einen eigenen WireGuard-Server (z. B. [wg-easy](https://github.com/wg-easy/wg-easy), eine FRITZ!Box, einen Router oder einen VPS)
+- Die App spricht **Deutsch** und **Englisch** und richtet sich nach der Sprache des Handys. Ab Android 13
+  lässt sich die Sprache auch pro App wählen: *Einstellungen → Apps → VPN Warden → Sprache*.
+
+> 📖 Eine ausführliche Schritt-für-Schritt-Anleitung gibt es unter [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+
+---
+
+## Ein Rundgang durch die App
+
+### Ein großer Knopf
+
+Die Startseite zeigt alles auf einen Blick:
+
+- **Großer Ein/Aus-Knopf** – antippen zum Verbinden oder Trennen
+- **Status** – *Geschützt*, *Nicht verbunden*, *Teilweise geschützt* oder *Internet gesperrt*
+- **Auswahl der Verbindung** – mit einem Tipp zwischen deinen Servern wechseln (z. B. *Zuhause* und *Büro*)
+- **Aktuelles Netz** und ob die **Automatik** an ist
+- Direkte Wege zu allen Einstellungen, Berechtigungen und zum Protokoll
+
+Außerdem dabei: eine **Kachel für die Schnelleinstellungen**, um das VPN aus der Benachrichtigungsleiste
+zu schalten, und eine **dauerhafte Status-Benachrichtigung**.
+
+### Sperre bei Ausfall – nichts rutscht durch
+
+<img src="docs/screenshots/de/kill-switch.png" width="260" align="right" alt="Sperre aktiv">
+
+Soll ein VPN aktiv sein – per Regel oder weil du es eingeschaltet hast – aber die Verbindung steht
+nicht (Server nicht erreichbar, Abbruch, Wechsel zwischen Servern), dann **sperrt VPN Warden den
+gesamten Internetverkehr (IPv4 + IPv6)**, bis der Tunnel wieder steht.
+
+Die Startseite wird rot: **Internet gesperrt**. Trennen von Hand oder eine Regel „VPN aus“ hebt die
+Sperre sofort auf.
+
+<br clear="right">
+
+### Mehrere Verbindungen
+
+<p>
+  <img src="docs/screenshots/de/connections.png" width="260" alt="Liste der Verbindungen">
+  &nbsp;
+  <img src="docs/screenshots/de/connection-details.png" width="260" alt="Details einer Verbindung">
+</p>
+
+- Beliebig viele WireGuard-Verbindungen anlegen
+- Einlesen per **QR-Code** (z. B. aus wg-easy oder dem Router), als **`.conf`-Datei** oder durch
+  **Einfügen des Textes** – dasselbe Format wie bei der offiziellen WireGuard-App
+- Details zu jeder Verbindung: Server, eigene Adresse, DNS, geroutete Netze
+- **Leck-Warnung**: Schickt eine Konfiguration nicht den *gesamten* Verkehr durch den Tunnel (z. B. fehlt
+  `0.0.0.0/0` bei den *AllowedIPs*), zeigt die App genau an, was am VPN vorbeigeht
+
+### Automatik – das richtige VPN am richtigen Ort
+
+<p>
+  <img src="docs/screenshots/de/automation.png" width="260" alt="Automatische Regeln">
+  &nbsp;
+  <img src="docs/screenshots/de/untrusted-wifi.png" width="260" alt="Unsichere WLANs">
+</p>
+
+Für jede Art von Netz legst du fest, ob das VPN **ein**, **aus** oder **unverändert** sein soll –
+und *welche* Verbindung genutzt wird:
+
+| Netz | Typische Einstellung |
+|---|---|
+| **Vertrauenswürdige WLANs** (z. B. dein Heim-WLAN) | VPN **aus** |
+| **Unsichere WLANs** (Hotel, Café, Flughafen …) | VPN **ein** – Verbindung *pro WLAN* wählbar |
+| **Alle anderen WLANs** | ein / aus / unverändert |
+| **Mobilfunk** | ein / aus / unverändert |
+
+🔒 **Sicherheit zuerst:** Nur WLANs mit Passwort können vertrauenswürdig sein. Ein *offenes* WLAN mit
+dem gleichen Namen wie dein Heim-WLAN gilt immer als fremd – so kann niemand die App austricksen, indem
+er deinen WLAN-Namen nachmacht.
+
+Die Regeln greifen bei jedem Netzwechsel. Schaltest du von Hand, gilt das bis zum nächsten Netzwechsel.
+
+### Dauerhaft aktiv
+
+<p>
+  <img src="docs/screenshots/de/persistence.png" width="260" alt="Einstellungen für den Dauerbetrieb">
+  &nbsp;
+  <img src="docs/screenshots/de/permissions.png" width="260" alt="Berechtigungen">
+</p>
+
+- **Vordergrund-Dienst** mit dauerhafter Benachrichtigung – Android beendet ihn nicht
+- **Autostart** nach dem Neustart des Handys und nach App-Updates
+- **Automatische Neuverbindung** bei Abbruch (2 s … 60 s Abstand)
+- **Watchdog** alle 15 Minuten startet den Dienst neu, falls er doch beendet wurde
+- Unterstützung für Androids **„Durchgehend aktives VPN“**
+- Die Seite **Berechtigungen** zeigt, was noch fehlt, und führt mit einem Tipp zur richtigen Einstellung
+
+### Protokoll – sehen, was passiert ist und warum
+
+<img src="docs/screenshots/de/log.png" width="260" align="right" alt="Protokoll">
+
+Jeder Wechsel wird mit Uhrzeit und Grund protokolliert – z. B. *„VPN EIN ‚Zuhause‘ – WLAN ‚Café Central‘
+ist ein fremdes WLAN“* oder *„VPN AUS – WLAN ‚FRITZ!Box Zuhause‘ ist vertrauenswürdig“*. So weißt du
+immer, warum das VPN an oder aus ist.
+
+Das Protokoll bleibt auf dem Handy und wird nur im Arbeitsspeicher gehalten.
+
+<br clear="right">
+
+---
+
+## In 5 Minuten eingerichtet
+
+1. **APK installieren** (siehe [Download](#download)).
+2. **Verbindung hinzufügen:** *Verbindungen* → *QR-Code scannen*, *.conf-Datei importieren* oder *Text einfügen*.
+3. **Großen Knopf antippen** und die VPN-Anfrage von Android bestätigen.
+4. **Berechtigungen** öffnen und alles auf ✅ bringen: Benachrichtigungen, Standort „Genau“ und
+   „Immer zulassen“, Standortdienst an, keine Akku-Optimierung.
+5. **Automatik** öffnen, *Automatische Regeln* einschalten und dein Heim-WLAN unter
+   *Vertrauenswürdige WLANs* eintragen.
+6. Optional: **Dauerbetrieb** → **Sperre bei Ausfall** einschalten und Androids
+   **„Durchgehend aktives VPN“** einrichten.
+
+> 💡 „Verbindungen ohne VPN blockieren“ in Android NUR einschalten, wenn du keine Regel „VPN aus“
+> benutzt – sonst hast du z. B. im Heim-WLAN gar kein Internet.
+
+Alle Details: **[Ausführliche Anleitung](docs/ANLEITUNG.md)**
+
+## Datenschutz & Berechtigungen
+
+VPN Warden hat **kein Tracking, keine Werbung, keine Analyse und kein Konto**. Nichts verlässt dein Handy
+außer deinem eigenen VPN-Verkehr. Deine WireGuard-Schlüssel sind von Cloud-Sicherungen und der
+Übertragung auf ein neues Handy ausgeschlossen.
+
+| Berechtigung | Wofür |
+|---|---|
+| VPN | um den Tunnel aufzubauen |
+| Genauer Standort, *Immer zulassen* | Android verrät den WLAN-Namen (SSID) nur Apps mit dieser Berechtigung. Der Standort wird nie gespeichert oder gesendet. |
+| Benachrichtigungen | dauerhafte Status-Benachrichtigung |
+| Akku-Optimierung ignorieren | damit Android die App nicht beendet |
+
+## Häufige Fragen
+
+**Brauche ich einen eigenen Server?**
+Ja – VPN Warden ist ein *Client*. Die App verbindet sich mit deinem eigenen WireGuard-Server (wg-easy, FRITZ!Box, OpenWrt, ein VPS …).
+
+**Kann ich meine bestehende WireGuard-Konfiguration nutzen?**
+Ja. Gleiches Format wie die offizielle WireGuard-App – QR-Code scannen oder `.conf`-Datei importieren.
+
+**Warum will die App meinen Standort?**
+Seit Android 8.1 können Apps den WLAN-Namen nur mit Standortberechtigung lesen. VPN Warden liest
+ausschließlich den WLAN-Namen – der Standort wird nie gespeichert oder gesendet.
+
+**Kann ich zwei VPNs gleichzeitig nutzen?**
+Nein, Android erlaubt nur ein VPN gleichzeitig. Verlangt eine Regel eine andere Verbindung als die
+laufende, wechselt VPN Warden automatisch.
+
+**Gibt es die App im Play Store?**
+Nein, VPN Warden wird über GitHub Releases verteilt. Jede Version ist mit demselben Schlüssel signiert – siehe unten.
+
+---
+
+## Download prüfen
+
+Jede Version ist mit demselben Schlüssel signiert. SHA-256-Fingerabdruck des Signaturzertifikats:
+
+```
+33:00:6b:62:ed:68:6f:c1:e4:7b:9c:39:5c:eb:08:1e:04:b8:e1:d2:58:db:59:57:30:1b:28:4c:86:d2:8b:a6
+```
+
+Prüfen mit `apksigner verify --print-certs VPN-Warden-x.y.z.apk` oder mit einer App wie
+*AppVerifier*. Jeder Version liegt außerdem eine `.sha256`-Prüfsummendatei bei.
+
+## Selbst bauen
+
+Voraussetzungen: JDK 17+, Android SDK (Plattform 36).
+
+```bash
+./gradlew assembleRelease
+```
+
+Ohne Signaturschlüssel entsteht eine **unsignierte** APK in `app/build/outputs/apk/release/`.
+Zum lokalen Signieren `keystore/release.jks` und `keystore/keystore.properties`
+(`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) ins Projekt legen – der Ordner wird von git ignoriert.
+
+<details>
+<summary><b>Releases (für Maintainer)</b></summary>
+
+Releases werden automatisch von GitHub Actions gebaut und veröffentlicht
+([`.github/workflows/release.yml`](.github/workflows/release.yml)). Ein Release startest du so:
+
+- **Auf GitHub:** *Actions → Release → Run workflow*, Version eingeben (z. B. `1.7.0`).
+  Der Workflow legt den Tag `v1.7.0` selbst an.
+- **Mit git:** `git tag v1.7.0 && git push origin v1.7.0`
+
+Der Workflow leitet die Version aus dem Tag ab (versionCode = Major·10000 + Minor·100 + Patch), signiert
+die APK mit dem Schlüssel aus den Repository-Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
+`KEY_PASSWORD`), prüft den Zertifikats-Fingerabdruck und hängt die APK an ein neues Release.
+
+</details>
+
+## Software von Dritten
+
+- [wireguard-android](https://git.zx2c4.com/wireguard-android/) Tunnel-Bibliothek – Apache License 2.0
+- [wireguard-go](https://git.zx2c4.com/wireguard-go/) (mitgelieferte native Bibliothek) – MIT License
+- AndroidX / Jetpack Compose / Kotlin – Apache License 2.0
+- Google Code-Scanner (Play-Dienste) – [Google APIs Terms of Service](https://developers.google.com/terms)
+
+„WireGuard“ und das „WireGuard“-Logo sind eingetragene Marken von Jason A. Donenfeld.
+VPN Warden ist ein unabhängiges Projekt und steht in keiner Verbindung zum WireGuard-Projekt.
+
+## Lizenz
+
+Copyright 2026 0eiki0
+
+Lizenziert unter der [Apache License, Version 2.0](LICENSE).
