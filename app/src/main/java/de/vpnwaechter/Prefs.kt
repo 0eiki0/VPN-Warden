@@ -45,7 +45,7 @@ class Prefs(context: Context) {
     private fun migrate() = synchronized(Prefs::class.java) {
         val old = sp.getString("config", null) ?: return
         if (sp.getString("profiles", null) == null) {
-            val p = Profile(newId(), "Meine Verbindung", old)
+            val p = Profile(newId(), str(R.string.default_profile_name), old)
             sp.edit(commit = true) {
                 putString("profiles", JSONArray().put(
                     JSONObject().put("id", p.id).put("name", p.name).put("config", p.config)).toString())

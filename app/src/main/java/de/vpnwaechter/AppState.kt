@@ -50,13 +50,13 @@ class AppState(private val ctx: Context) {
     val selected: Profile? get() = profiles.find { it.id == selectedId } ?: profiles.firstOrNull()
 
     fun profile(id: String?): Profile? = profiles.find { it.id == id }
-    fun profileName(id: String?): String = profile(id)?.name ?: "Ausgewählte Verbindung"
+    fun profileName(id: String?): String = profile(id)?.name ?: str(R.string.selected_connection)
 
     /** Rückgabe: Fehlermeldung oder null. */
     fun validate(name: String, text: String): String? {
-        if (name.isBlank()) return "Bitte einen Namen eingeben"
+        if (name.isBlank()) return str(R.string.err_name)
         return try { TunnelManager.parseConfig(text.trim()); null }
-        catch (e: Exception) { "Keine gültige WireGuard-Konfiguration: ${e.message ?: e.javaClass.simpleName}" }
+        catch (e: Exception) { str(R.string.err_config, e.message ?: e.javaClass.simpleName) }
     }
 
     /** Legt eine neue Verbindung an (id == null) oder ändert eine bestehende. */
@@ -67,12 +67,12 @@ class AppState(private val ctx: Context) {
             val p = Profile(Prefs.newId(), name.trim(), clean)
             profiles = profiles + p
             if (profiles.size == 1) selectedId = p.id
-            EventLog.add("Verbindung „${p.name}“ hinzugefügt")
+            EventLog.add(str(R.string.log_added, p.name))
         } else {
             profiles = profiles.map { if (it.id == id) it.copy(name = name.trim(), config = clean) else it }
-            EventLog.add("Verbindung „${name.trim()}“ geändert")
+            EventLog.add(str(R.string.log_changed, name.trim()))
             // läuft genau diese Verbindung gerade -> mit neuer Konfiguration neu aufbauen
-            if (TunnelManager.active.value?.id == id) TunnelManager.up(id, "Konfiguration geändert")
+            if (TunnelManager.active.value?.id == id) TunnelManager.up(id, str(R.string.r_config_changed))
         }
         return null
     }
@@ -80,7 +80,7 @@ class AppState(private val ctx: Context) {
     fun deleteProfile(id: String) {
         val p = profile(id) ?: return
         if (TunnelManager.active.value?.id == id) {
-            prefs.desiredOn = false; TunnelManager.down("Verbindung „${p.name}“ gelöscht")
+            prefs.desiredOn = false; TunnelManager.down(str(R.string.r_deleted, p.name))
         }
         profiles = profiles.filterNot { it.id == id }
         if (selectedId == id) selectedId = profiles.firstOrNull()?.id
@@ -88,7 +88,7 @@ class AppState(private val ctx: Context) {
         if ((unknownTarget as? Target.Connect)?.profileId == id) unknownTarget = Target.Connect(null)
         if ((mobileTarget as? Target.Connect)?.profileId == id) mobileTarget = Target.Connect(null)
         if (untrusted.containsValue(id)) untrusted = untrusted.mapValues { (_, v) -> if (v == id) null else v }
-        EventLog.add("Verbindung „${p.name}“ gelöscht")
+        EventLog.add(str(R.string.log_deleted, p.name))
     }
 
     /** Auf der Startseite auswählen; läuft das VPN, wird sofort gewechselt. */
@@ -108,7 +108,7 @@ class AppState(private val ctx: Context) {
     var autostart by stored(prefs.autostart, { prefs.autostart = it }, {})
     var keepAlive by stored(prefs.keepAlive, { prefs.keepAlive = it }, {})
     var killSwitch by stored(prefs.killSwitch, { prefs.killSwitch = it }, {
-        if (!prefs.killSwitch && TunnelManager.blocking.value) TunnelManager.down("Sperre ausgeschaltet")
+        if (!prefs.killSwitch && TunnelManager.blocking.value) TunnelManager.down(str(R.string.r_block_off))
         else reevaluate()
     })
     var serviceEnabled by stored(prefs.serviceEnabled, { prefs.serviceEnabled = it }, {
@@ -141,13 +141,13 @@ class AppState(private val ctx: Context) {
         if (prefs.serviceEnabled) MonitorService.start(ctx, MonitorService.ACTION_CONNECT, profileId)
         else {
             prefs.desiredOn = true; prefs.desiredProfileId = profileId
-            TunnelManager.up(profileId, "manuell")
+            TunnelManager.up(profileId, str(R.string.r_manual))
         }
     }
 
     fun disconnect() {
         if (prefs.serviceEnabled) MonitorService.start(ctx, MonitorService.ACTION_DISCONNECT)
-        else { prefs.desiredOn = false; TunnelManager.down("manuell") }
+        else { prefs.desiredOn = false; TunnelManager.down(str(R.string.r_manual)) }
     }
 }
 
@@ -188,8 +188,8 @@ private fun leakAnalysis(c: com.wireguard.config.Config): List<String> {
         addrs.any { (it.address is java.net.Inet6Address) == v6 } || routes.any { (it.address is java.net.Inet6Address) == v6 }
     val out = mutableListOf<String>()
     if (!full4 && (!strict || present(false)))
-        out += "IPv4-Verkehr außerhalb von „${routes.filter { it.address is java.net.Inet4Address }.joinToString().ifEmpty { "–" }}“ geht direkt ins Internet (0.0.0.0/0 fehlt bei den erlaubten IPs)"
+        out += str(R.string.leak_v4, routes.filter { it.address is java.net.Inet4Address }.joinToString().ifEmpty { "–" })
     if (!full6 && (!strict || present(true)))
-        out += "IPv6-Verkehr geht direkt ins Internet (::/0 fehlt bei den erlaubten IPs)"
+        out += str(R.string.leak_v6)
     return out
 }

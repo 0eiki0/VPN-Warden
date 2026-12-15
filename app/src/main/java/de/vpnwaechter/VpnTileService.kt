@@ -20,9 +20,9 @@ class VpnTileService : TileService() {
         val up = TunnelManager.state.value == Tunnel.State.UP
         tile.state = if (up) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = when {
-            up -> TunnelManager.active.value?.name ?: "Verbunden"
-            TunnelManager.blocking.value -> "Gesperrt"
-            else -> "Getrennt"
+            up -> TunnelManager.active.value?.name ?: str(R.string.connected)
+            TunnelManager.blocking.value -> str(R.string.blocked)
+            else -> str(R.string.disconnected)
         }
         tile.updateTile()
     }

@@ -48,40 +48,36 @@ fun PersistScreen(state: AppState) {
     val ctx = LocalContext.current
     val running by MonitorService.running.collectAsState()
     ScreenColumn {
-        Group("Hintergrund") {
-            SwitchRow("Hintergrunddienst", if (running) "Läuft" else "Gestoppt", state.serviceEnabled) {
+        Group(str(R.string.background)) {
+            SwitchRow(str(R.string.bg_service), if (running) str(R.string.running) else str(R.string.stopped), state.serviceEnabled) {
                 state.serviceEnabled = it
             }
             GroupDivider()
-            SwitchRow("Autostart", "Nach Neustart des Handys automatisch starten", state.autostart) {
+            SwitchRow(str(R.string.autostart), str(R.string.autostart_sub), state.autostart) {
                 state.autostart = it
             }
             GroupDivider()
-            SwitchRow("Verbindung halten", "Bei Abbruch automatisch neu verbinden", state.keepAlive) {
+            SwitchRow(str(R.string.keep_conn), str(R.string.keep_conn_sub), state.keepAlive) {
                 state.keepAlive = it
             }
         }
 
-        Group("Schutz") {
+        Group(str(R.string.protection)) {
             SwitchRow(
-                "Sperre bei Ausfall (Kill-Switch)",
-                "Sperrt das Internet, solange laut Regeln oder von Hand ein VPN aktiv sein soll, " +
-                    "es aber nicht steht – bis die Verbindung wieder da ist",
+                str(R.string.kill_switch),
+                str(R.string.kill_switch_sub),
                 state.killSwitch
             ) { state.killSwitch = it }
         }
         InfoText(
-            "Gilt nicht, wenn eine Regel „VPN aus“ sagt oder du selbst trennst – dann hast du normal Internet. " +
-                "Ist ein Server per DNS-Name eingetragen, wird er aufgelöst, bevor die Sperre fällt, " +
-                "damit beim Umschalten möglichst keine Lücke entsteht. Absolut lückenlos (auch wenn die App " +
-                "beendet wird) schützt nur Androids „Verbindungen ohne VPN blockieren“."
+            str(R.string.kill_switch_info)
         )
 
         Group("Android") {
             MenuRow(
                 if (state.perms.batteryFree) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                "Akku-Optimierung",
-                if (state.perms.batteryFree) "Deaktiviert – Android beendet die App nicht" else "Aktiv – bitte deaktivieren",
+                str(R.string.battery_opt),
+                if (state.perms.batteryFree) str(R.string.battery_off) else str(R.string.battery_on),
                 if (state.perms.batteryFree) Color.Unspecified else MaterialTheme.colorScheme.error
             ) {
                 ctx.startActivity(
@@ -89,14 +85,12 @@ fun PersistScreen(state: AppState) {
                 )
             }
             GroupDivider()
-            MenuRow(Icons.Filled.Lock, "Durchgehend aktives VPN", "In den Android-VPN-Einstellungen festlegen") {
+            MenuRow(Icons.Filled.Lock, str(R.string.always_on), str(R.string.always_on_sub)) {
                 ctx.startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
             }
         }
         InfoText(
-            "Tipp: Bei „Durchgehend aktives VPN“ auf das Zahnrad neben VPN Warden tippen. " +
-                "„Verbindungen ohne VPN blockieren“ nur einschalten, wenn du keine Regel „VPN aus“ " +
-                "nutzt – sonst hast du in diesen Netzen kein Internet."
+            str(R.string.always_on_tip)
         )
     }
 }
@@ -115,43 +109,43 @@ fun PermsScreen(state: AppState) {
     }
 
     ScreenColumn {
-        Group("Erforderlich") {
-            PermRow("VPN", "Damit die App eine VPN-Verbindung aufbauen darf", p.vpn) {
+        Group(str(R.string.required)) {
+            PermRow(str(R.string.vpn), str(R.string.perm_vpn_sub), p.vpn) {
                 VpnService.prepare(ctx)?.let { vpnLauncher.launch(it) }
             }
             GroupDivider()
-            PermRow("Benachrichtigungen", "Für die dauerhafte Statusanzeige", p.notifications) {
+            PermRow(str(R.string.notifications), str(R.string.perm_notif_sub), p.notifications) {
                 permLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        Group("Für WLAN-Regeln") {
-            PermRow("Genauer Standort", "Android gibt den WLAN-Namen nur damit heraus", p.fineLocation) {
+        Group(str(R.string.for_wifi_rules)) {
+            PermRow(str(R.string.fine_location), str(R.string.fine_location_sub), p.fineLocation) {
                 permLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
             }
             GroupDivider()
-            PermRow("Standort „Immer zulassen“", "Damit es auch im Hintergrund funktioniert", p.bgLocation,
+            PermRow(str(R.string.bg_location), str(R.string.bg_location_sub), p.bgLocation,
                 enabled = p.fineLocation) {
                 permLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             }
             GroupDivider()
-            PermRow("Standortdienst", "Muss in Android eingeschaltet sein", p.locationOn, action = "Öffnen") {
+            PermRow(str(R.string.location_service), str(R.string.location_service_sub), p.locationOn, action = str(R.string.open)) {
                 ctx.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             }
         }
-        Group("Für Dauerbetrieb") {
-            PermRow("Keine Akku-Optimierung", "Verhindert, dass Android die App beendet", p.batteryFree) {
+        Group(str(R.string.for_persist)) {
+            PermRow(str(R.string.no_battery_opt), str(R.string.no_battery_opt_sub), p.batteryFree) {
                 ctx.startActivity(
                     Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
                 )
             }
         }
-        InfoText("Die App sendet keine Standortdaten irgendwohin – sie liest nur den Namen des WLANs.")
+        InfoText(str(R.string.no_location_sent))
     }
 }
 
 @Composable
 private fun PermRow(title: String, subtitle: String, ok: Boolean, enabled: Boolean = true,
-                    action: String = "Erteilen", onFix: () -> Unit) {
+                    action: String = str(R.string.grant), onFix: () -> Unit) {
     ListItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
@@ -175,7 +169,7 @@ fun LogScreen() {
     val log by EventLog.entries.collectAsState()
     ScreenColumn {
         if (log.isEmpty()) {
-            InfoText("Noch keine Ereignisse. Hier siehst du, wann und warum das VPN geschaltet wurde.")
+            InfoText(str(R.string.log_empty))
         } else Group {
             log.forEachIndexed { i, line ->
                 if (i > 0) GroupDivider()

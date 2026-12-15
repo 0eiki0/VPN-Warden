@@ -22,16 +22,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 
-enum class Screen(val title: String) {
-    HOME("VPN Warden"),
-    PROFILES("Verbindungen"),
-    PROFILE("Verbindung"),
-    RULES("Automatik"),
-    TRUSTED("Vertrauenswürdige WLANs"),
-    UNTRUSTED("Unsichere WLANs"),
-    PERSIST("Dauerbetrieb"),
-    PERMS("Berechtigungen"),
-    LOG("Protokoll"),
+enum class Screen(private val titleRes: Int) {
+    HOME(R.string.app_name),
+    PROFILES(R.string.connections),
+    PROFILE(R.string.connection),
+    RULES(R.string.automation),
+    TRUSTED(R.string.trusted_wifis),
+    UNTRUSTED(R.string.untrusted_wifis),
+    PERSIST(R.string.persist),
+    PERMS(R.string.permissions),
+    LOG(R.string.log);
+
+    val title: String get() = str(titleRes)
 }
 
 /** Ein Eintrag im Navigations-Stapel; arg z. B. die Verbindungs-ID. */
@@ -78,10 +80,10 @@ fun AppRoot(state: AppState) {
                         Text(if (current == Screen.PROFILE) state.profile(route.arg)?.name ?: current.title else current.title)
                     },
                     navigationIcon = {
-                        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") }
+                        IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, str(R.string.back)) }
                     },
                     actions = {
-                        if (current == Screen.LOG) TextButton(onClick = { EventLog.clear() }) { Text("Leeren") }
+                        if (current == Screen.LOG) TextButton(onClick = { EventLog.clear() }) { Text(str(R.string.clear)) }
                     }
                 )
             }

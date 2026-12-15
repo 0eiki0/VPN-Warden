@@ -53,15 +53,15 @@ class MonitorService : Service() {
             try {
                 ctx.startForegroundService(i)
             } catch (e: Exception) {
-                EventLog.add("Dienst konnte nicht gestartet werden: ${e.javaClass.simpleName}")
+                EventLog.add(str(R.string.log_service_failed, e.javaClass.simpleName))
                 // Fallback: direkt schalten, falls möglich
                 when (action) {
-                    ACTION_CONNECT, ACTION_ALWAYS_ON -> TunnelManager.up(profileId, "manuell")
-                    ACTION_DISCONNECT -> TunnelManager.down("manuell")
+                    ACTION_CONNECT, ACTION_ALWAYS_ON -> TunnelManager.up(profileId, str(R.string.r_manual))
+                    ACTION_DISCONNECT -> TunnelManager.down(str(R.string.r_manual))
                     ACTION_TOGGLE ->
                         if (TunnelManager.state.value == Tunnel.State.UP || TunnelManager.blocking.value) {
-                            Prefs(ctx).desiredOn = false; TunnelManager.down("manuell")
-                        } else TunnelManager.up(null, "manuell")
+                            Prefs(ctx).desiredOn = false; TunnelManager.down(str(R.string.r_manual))
+                        } else TunnelManager.up(null, str(R.string.r_manual))
                 }
             }
         }
@@ -120,27 +120,27 @@ class MonitorService : Service() {
         if (!started) {
             started = true
             // Beim (Neu-)Start: gewünschten Zustand wiederherstellen
-            if (prefs.desiredOn && !prefs.rulesEnabled) TunnelManager.up(prefs.desiredProfileId, "Wiederherstellung nach Start")
+            if (prefs.desiredOn && !prefs.rulesEnabled) TunnelManager.up(prefs.desiredProfileId, str(R.string.r_restore))
             // Bei manuellem Schalten die Regeln beim ersten Durchlauf nicht sofort anwenden
             suppressRulesOnce = intent?.action in listOf(ACTION_CONNECT, ACTION_DISCONNECT, ACTION_TOGGLE)
             scheduleEvaluate(true)
         }
         when (intent?.action) {
-            ACTION_CONNECT -> connect(intent.getStringExtra(EXTRA_PROFILE), "manuell")
-            ACTION_DISCONNECT -> { prefs.desiredOn = false; TunnelManager.down("manuell") }
+            ACTION_CONNECT -> connect(intent.getStringExtra(EXTRA_PROFILE), str(R.string.r_manual))
+            ACTION_DISCONNECT -> { prefs.desiredOn = false; TunnelManager.down(str(R.string.r_manual)) }
             ACTION_TOGGLE -> {
                 if (TunnelManager.state.value == Tunnel.State.UP || TunnelManager.blocking.value) {
-                    prefs.desiredOn = false; TunnelManager.down("manuell (Schnelleinstellung)")
-                } else connect(null, "manuell (Schnelleinstellung)")
+                    prefs.desiredOn = false; TunnelManager.down(str(R.string.r_tile))
+                } else connect(null, str(R.string.r_tile))
             }
             ACTION_ALWAYS_ON -> {
                 // Android-"Durchgehend aktives VPN": einschalten, außer eine Regel sagt AUS
                 val d = Rules.decide(prefs, _net.value)
                 when {
-                    prefs.rulesEnabled && d.target == Target.Off -> EventLog.add("Always-on ignoriert: ${d.reason}")
+                    prefs.rulesEnabled && d.target == Target.Off -> EventLog.add(str(R.string.log_always_on_ignored, d.reason))
                     prefs.rulesEnabled && d.target is Target.Connect ->
-                        connect((d.target as Target.Connect).profileId, "Durchgehend aktives VPN")
-                    else -> connect(if (prefs.desiredOn) prefs.desiredProfileId else null, "Durchgehend aktives VPN")
+                        connect((d.target as Target.Connect).profileId, str(R.string.r_always_on))
+                    else -> connect(if (prefs.desiredOn) prefs.desiredProfileId else null, str(R.string.r_always_on))
                 }
             }
             ACTION_REEVALUATE -> scheduleEvaluate(true)
@@ -225,7 +225,7 @@ class MonitorService : Service() {
         val key = state.toString()
         val changed = key != lastEvaluatedKey
         lastEvaluatedKey = key
-        if (changed) EventLog.add("Netz: ${state.describe()}")
+        if (changed) EventLog.add(str(R.string.log_net, state.describe()))
 
         val suppress = suppressRulesOnce
         suppressRulesOnce = false
@@ -253,7 +253,7 @@ class MonitorService : Service() {
                 while (TunnelManager.busy) delay(1_000)
                 if (!shouldReconnect()) break
                 retryCount++
-                TunnelManager.up(prefs.desiredProfileId, "automatische Neuverbindung")
+                TunnelManager.up(prefs.desiredProfileId, str(R.string.r_auto_reconnect))
                 delay(1_000)
                 while (TunnelManager.busy) delay(1_000)
             }
@@ -264,7 +264,7 @@ class MonitorService : Service() {
     private fun maybeBlock() {
         if (prefs.killSwitch && prefs.desiredOn && TunnelManager.state.value != Tunnel.State.UP &&
             !TunnelManager.blocking.value && !TunnelManager.busy
-        ) TunnelManager.block("VPN sollte aktiv sein, steht aber nicht")
+        ) TunnelManager.block(str(R.string.r_should_be_up))
     }
 
     // Mit Kill-Switch wird immer weiter versucht (sonst bliebe das Internet dauerhaft gesperrt)

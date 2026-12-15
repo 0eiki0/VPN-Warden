@@ -13,10 +13,10 @@ sealed class NetState {
     data object None : NetState()
 
     fun describe(): String = when (this) {
-        is Wifi -> (if (ssid != null) "WLAN „$ssid“" else "WLAN (Name unbekannt)") + if (secure) "" else " (offen)"
-        Mobile -> "Mobilfunk"
-        Other -> "Anderes Netz (z. B. Ethernet)"
-        None -> "Kein Netz"
+        is Wifi -> (if (ssid != null) str(R.string.net_wifi, ssid) else str(R.string.net_wifi_unknown)) + if (secure) "" else " " + str(R.string.net_open)
+        Mobile -> str(R.string.net_mobile)
+        Other -> str(R.string.net_other)
+        None -> str(R.string.net_none)
     }
 }
 
@@ -28,17 +28,17 @@ object Rules {
             val untrusted = p.untrustedSsids
             when {
                 s.ssid != null && s.ssid in p.trustedSsids && s.secure ->
-                    Decision(Target.Off, "${s.describe()} ist vertrauenswürdig")
+                    Decision(Target.Off, str(R.string.why_trusted, s.describe()))
                 s.ssid != null && s.ssid in p.trustedSsids ->
                     Decision(p.unknownWifiTarget,
-                        "${s.describe()} ist als vertrauenswürdig eingetragen, aber unverschlüsselt – gilt als fremd")
+                        str(R.string.why_trusted_open, s.describe()))
                 s.ssid != null && s.ssid in untrusted ->
-                    Decision(Target.Connect(untrusted[s.ssid]), "${s.describe()} ist als unsicher eingetragen")
-                else -> Decision(p.unknownWifiTarget, "${s.describe()} ist ein fremdes WLAN")
+                    Decision(Target.Connect(untrusted[s.ssid]), str(R.string.why_untrusted, s.describe()))
+                else -> Decision(p.unknownWifiTarget, str(R.string.why_unknown, s.describe()))
             }
         }
-        NetState.Mobile -> Decision(p.mobileTarget, "Mobilfunknetz")
-        NetState.Other -> Decision(Target.Keep, "anderes Netz")
-        NetState.None -> Decision(Target.Keep, "kein Netz")
+        NetState.Mobile -> Decision(p.mobileTarget, str(R.string.why_mobile))
+        NetState.Other -> Decision(Target.Keep, str(R.string.why_other))
+        NetState.None -> Decision(Target.Keep, str(R.string.why_none))
     }
 }

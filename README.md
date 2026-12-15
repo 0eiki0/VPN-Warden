@@ -5,8 +5,10 @@
 An Android app that connects to your own **WireGuard®** server and switches the VPN on and off
 automatically depending on the network you are in – and keeps it running.
 
-> 🇩🇪 Die App ist derzeit auf **Deutsch**. Eine ausführliche deutsche Anleitung gibt es unter
-> [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
+The app is available in **English** and **German** and follows the phone's language. On Android 13+
+you can also pick the language per app under *Settings → Apps → VPN Warden → Language*.
+
+> 🇩🇪 Eine ausführliche deutsche Anleitung gibt es unter [docs/ANLEITUNG.md](docs/ANLEITUNG.md).
 
 ## Download
 
@@ -83,3 +85,9 @@ checks the certificate fingerprint and attaches the APK to a new release.
 
 “WireGuard” and the “WireGuard” logo are registered trademarks of Jason A. Donenfeld.
 VPN Warden is an independent project and is not affiliated with or endorsed by the WireGuard project.
+
+## License
+
+Copyright 2026 0eiki0
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

@@ -20,8 +20,8 @@ android {
         minSdk = 31
         targetSdk = 36
         // In GitHub Actions kommen Version und Build-Nummer aus dem Git-Tag (siehe .github/workflows)
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 7
-        versionName = (project.findProperty("versionName") as String?) ?: "1.6.0"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 10800
+        versionName = (project.findProperty("versionName") as String?) ?: "1.8.0"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
     androidResources {

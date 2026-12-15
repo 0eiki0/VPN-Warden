@@ -16,11 +16,11 @@ object Notifications {
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CH_STATUS, "VPN-Status (dauerhaft)", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CH_STATUS, str(R.string.ch_status), NotificationManager.IMPORTANCE_LOW)
                 .apply { setShowBadge(false) }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_ALERT, "Hinweise", NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(CH_ALERT, str(R.string.ch_alert), NotificationManager.IMPORTANCE_HIGH)
         )
     }
 
@@ -38,11 +38,11 @@ object Notifications {
     fun status(ctx: Context, activeName: String?, blocking: Boolean, net: NetState, rules: Boolean): Notification {
         val vpnUp = activeName != null || blocking
         val title = when {
-            activeName != null -> "VPN aktiv · $activeName"
-            blocking -> "Internet gesperrt – VPN wird aufgebaut"
-            else -> "VPN aus"
+            activeName != null -> str(R.string.n_active, activeName)
+            blocking -> str(R.string.n_blocked)
+            else -> str(R.string.n_off)
         }
-        val text = net.describe() + if (rules) " · Automatik an" else ""
+        val text = net.describe() + if (rules) " · " + str(R.string.automation_on) else ""
         val b = Notification.Builder(ctx, CH_STATUS)
             .setSmallIcon(R.drawable.ic_shield)
             .setContentTitle(title)
@@ -57,12 +57,12 @@ object Notifications {
             )
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         if (vpnUp) {
-            b.addAction(Notification.Action.Builder(null, "Trennen",
+            b.addAction(Notification.Action.Builder(null, str(R.string.disconnect),
                 serviceAction(ctx, MonitorService.ACTION_DISCONNECT, 1))
                 .setAuthenticationRequired(true) // nur mit entsperrtem Handy
                 .build())
         } else {
-            b.addAction(Notification.Action.Builder(null, "Verbinden",
+            b.addAction(Notification.Action.Builder(null, str(R.string.connect),
                 serviceAction(ctx, MonitorService.ACTION_CONNECT, 2)).build())
         }
         return b.build()
@@ -71,8 +71,8 @@ object Notifications {
     fun showPermissionNeeded(ctx: Context) {
         val n = Notification.Builder(ctx, CH_ALERT)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("VPN-Berechtigung fehlt")
-            .setContentText("Tippen, um die App zu öffnen und das VPN zu erlauben.")
+            .setContentTitle(str(R.string.n_perm_title))
+            .setContentText(str(R.string.n_perm_text))
             .setAutoCancel(true)
             .setContentIntent(openApp(ctx))
             .build()

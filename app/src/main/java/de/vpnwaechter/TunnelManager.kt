@@ -75,7 +75,7 @@ object TunnelManager {
     fun init(ctx: Context) {
         appContext = ctx.applicationContext
         GoBackend.setAlwaysOnCallback {
-            EventLog.add("Android hat das durchgehend aktive VPN gestartet")
+            EventLog.add(str(R.string.log_always_on_started))
             MonitorService.start(appContext, MonitorService.ACTION_ALWAYS_ON)
         }
     }
@@ -95,9 +95,9 @@ object TunnelManager {
         busy = true
         try {
             val profile = Prefs(appContext).resolve(profileId)
-            if (profile == null) { fail("Keine Verbindung eingerichtet"); return@execute }
+            if (profile == null) { fail(str(R.string.err_no_connection)); return@execute }
             if (!hasVpnPermission(appContext)) {
-                fail("VPN-Berechtigung fehlt – bitte App öffnen")
+                fail(str(R.string.err_vpn_perm))
                 Notifications.showPermissionNeeded(appContext); return@execute
             }
             val cfg = parseConfig(profile.config)
@@ -109,15 +109,15 @@ object TunnelManager {
             // bisherige Tunnel (bzw. die Sperre) bestehen und es entsteht keine Lücke.
             cfg.peers.forEach { peer ->
                 peer.endpoint.ifPresent { ep ->
-                    if (ep.resolved.isEmpty) throw IllegalStateException("Server „${ep.host}“ nicht erreichbar (DNS)")
+                    if (ep.resolved.isEmpty) throw IllegalStateException(str(R.string.err_dns, ep.host))
                 }
             }
 
             EventLog.add(
                 when {
-                    realUp -> "Wechsel zu „${profile.name}“ – $reason"
-                    _blocking.value -> "VPN EIN „${profile.name}“ – Sperre aufgehoben – $reason"
-                    else -> "VPN EIN „${profile.name}“ – $reason"
+                    realUp -> str(R.string.log_switch, profile.name, reason)
+                    _blocking.value -> str(R.string.log_on_unblocked, profile.name, reason)
+                    else -> str(R.string.log_on, profile.name, reason)
                 }
             )
             backend.setState(tunnel, Tunnel.State.UP, cfg)
@@ -126,9 +126,9 @@ object TunnelManager {
             _state.value = Tunnel.State.UP
             _lastError.value = null
         } catch (e: Exception) {
-            fail("Verbindung fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+            fail(str(R.string.err_conn_failed, e.message ?: e.javaClass.simpleName))
             syncAfterError()
-            if (shouldBlock()) blockNow("Verbindung fehlgeschlagen")
+            if (shouldBlock()) blockNow(str(R.string.r_conn_failed))
         } finally {
             busy = false
         }
@@ -143,7 +143,7 @@ object TunnelManager {
     private fun blockNow(reason: String) {
         if (_blocking.value && backend.getState(tunnel) == Tunnel.State.UP) return
         if (!hasVpnPermission(appContext)) {
-            fail("Sperre nicht möglich: VPN-Berechtigung fehlt – bitte App öffnen")
+            fail(str(R.string.err_block_perm))
             Notifications.showPermissionNeeded(appContext)
             return
         }
@@ -152,9 +152,9 @@ object TunnelManager {
             _active.value = null
             _state.value = Tunnel.State.DOWN
             _blocking.value = true
-            EventLog.add("Internet GESPERRT – $reason")
+            EventLog.add(str(R.string.log_blocked, reason))
         } catch (e: Exception) {
-            fail("Sperre fehlgeschlagen: ${e.message ?: e.javaClass.simpleName}")
+            fail(str(R.string.err_block, e.message ?: e.javaClass.simpleName))
             syncAfterError()
         }
     }
@@ -167,14 +167,14 @@ object TunnelManager {
                 _state.value = Tunnel.State.DOWN; _active.value = null; _blocking.value = false
                 return@execute
             }
-            EventLog.add(if (_blocking.value) "Sperre aufgehoben – $reason" else "VPN AUS – $reason")
+            EventLog.add(if (_blocking.value) str(R.string.log_unblocked, reason) else str(R.string.log_off, reason))
             backend.setState(tunnel, Tunnel.State.DOWN, null)
             _state.value = Tunnel.State.DOWN
             _active.value = null
             _blocking.value = false
             _lastError.value = null
         } catch (e: Exception) {
-            fail("Fehler: ${e.javaClass.simpleName}: ${e.message ?: ""}".trim())
+            fail(str(R.string.err_generic, "${e.javaClass.simpleName}: ${e.message ?: ""}".trim()))
         } finally {
             busy = false
         }

@@ -15,7 +15,7 @@ class WatchdogWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
     override suspend fun doWork(): Result {
         val p = Prefs(applicationContext)
         if (p.serviceEnabled && !MonitorService.running.value) {
-            EventLog.add("Watchdog: Dienst wird neu gestartet")
+            EventLog.add(str(R.string.log_watchdog))
             MonitorService.start(applicationContext)
         }
         return Result.success()
