@@ -67,7 +67,8 @@ Die Startseite zeigt alles auf einen Blick:
 - Direkte Wege zu allen Einstellungen, Berechtigungen und zum Protokoll
 
 Außerdem dabei: eine **Kachel für die Schnelleinstellungen**, um das VPN aus der Benachrichtigungsleiste
-zu schalten, und eine **dauerhafte Status-Benachrichtigung**.
+zu schalten, eine **dauerhafte Status-Benachrichtigung** und ein **helles, dunkles oder System-Design**
+(*System → Design*).
 
 ### Sperre bei Ausfall – nichts rutscht durch
 

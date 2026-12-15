@@ -239,4 +239,9 @@
     <string name="n_apps">%1$d Apps</string>
     <string name="exclusions_tip">Nimm nur Apps aus, die mit VPN nicht funktionieren – z. B. manche Banking- oder Streaming-Apps. Änderungen gelten sofort; eine laufende Verbindung wird dafür kurz neu aufgebaut.</string>
     <string name="r_exclusions_changed">App-Ausnahmen geändert</string>
+    <!-- Design -->
+    <string name="theme">Design</string>
+    <string name="theme_system">Wie System</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
 </resources>

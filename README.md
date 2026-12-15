@@ -64,8 +64,8 @@ The home screen shows everything at a glance:
 - **Current network** and whether the **automation** is on
 - Shortcuts to all settings, permissions and the event log
 
-Also included: a **Quick Settings tile** to toggle the VPN from the notification shade, and a
-**permanent status notification**.
+Also included: a **Quick Settings tile** to toggle the VPN from the notification shade, a
+**permanent status notification**, and a **light, dark or system theme** (*System → Theme*).
 
 ### Kill switch – nothing slips through
 

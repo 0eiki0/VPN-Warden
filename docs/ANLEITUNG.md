@@ -27,7 +27,7 @@
 ## Menü-Aufbau
 - **Startseite:** großer Ein/Aus-Knopf, Auswahl der Verbindung, aktuelles Netz, Status der Automatik
 - **Einstellungen:** Verbindungen (Liste → Details je Verbindung) · Automatik (mit Untermenüs für WLAN-Listen) · App-Ausnahmen · Dauerbetrieb
-- **System:** Berechtigungen · Protokoll · Updates
+- **System:** Berechtigungen · Protokoll · Updates · Design (wie System / hell / dunkel)
 
 ## Regeln (Menü „Automatik“)
 - **Vertrauenswürdige WLANs → VPN AUS** (z. B. dein Heim-WLAN). Zählt nur, wenn das WLAN ein Passwort hat –

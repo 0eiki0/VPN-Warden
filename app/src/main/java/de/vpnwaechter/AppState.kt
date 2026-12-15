@@ -116,6 +116,9 @@ class AppState(private val ctx: Context) {
         else { MonitorService.start(ctx, MonitorService.ACTION_STOP); Watchdog.cancel(ctx) }
     })
 
+    // ---------------- Darstellung ----------------
+    var theme by stored(prefs.theme, { prefs.theme = it }, {})
+
     // ---------------- App-Ausnahmen ----------------
     var excludedApps by stored(prefs.excludedApps, { prefs.excludedApps = it }, {
         TunnelManager.applyExclusions(str(R.string.r_exclusions_changed))

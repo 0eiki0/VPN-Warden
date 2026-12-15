@@ -145,6 +145,13 @@ class Prefs(context: Context) {
         get() = Target.decode(sp.getString("mobile", null), Target.Connect(null))
         set(v) = sp.edit { putString("mobile", v.encode()) }
 
+    // ---------------- Darstellung ----------------
+
+    /** Design: "system" (wie Android), "light" oder "dark". */
+    var theme: String
+        get() = sp.getString("theme", THEME_SYSTEM) ?: THEME_SYSTEM
+        set(v) = sp.edit { putString("theme", v) }
+
     // ---------------- App-Ausnahmen ----------------
 
     /** Apps (Paketnamen), deren Verkehr am VPN vorbeigeht – gilt für alle Verbindungen. */
@@ -178,6 +185,10 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putString("notifiedVersion", v) }
 
     companion object {
+        const val THEME_SYSTEM = "system"
+        const val THEME_LIGHT = "light"
+        const val THEME_DARK = "dark"
+
         fun newId(): String = UUID.randomUUID().toString().take(8)
     }
 }

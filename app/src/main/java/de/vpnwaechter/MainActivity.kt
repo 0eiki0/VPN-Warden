@@ -1,6 +1,8 @@
 package de.vpnwaechter
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -38,6 +40,10 @@ enum class Screen(private val titleRes: Int) {
     val title: String get() = str(titleRes)
 }
 
+// Wie die Standardwerte von enableEdgeToEdge (für Navigationsleisten mit drei Tasten)
+private val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
+private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+
 /** Ein Eintrag im Navigations-Stapel; arg z. B. die Verbindungs-ID. */
 data class Route(val screen: Screen, val arg: String? = null)
 
@@ -50,7 +56,19 @@ class MainActivity : ComponentActivity() {
         state = AppState(this)
         if (Prefs(this).serviceEnabled) MonitorService.start(this)
         setContent {
-            val scheme = if (isSystemInDarkTheme()) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
+            val dark = when (state.theme) {
+                Prefs.THEME_LIGHT -> false
+                Prefs.THEME_DARK -> true
+                else -> isSystemInDarkTheme()
+            }
+            // Symbole in Status- und Navigationsleiste passend zum gewählten Design (hell/dunkel)
+            LaunchedEffect(dark) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+                    navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { dark },
+                )
+            }
+            val scheme = if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
             MaterialTheme(colorScheme = scheme) { AppRoot(state) }
         }
     }

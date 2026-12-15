@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -215,6 +216,12 @@ fun HomeScreen(state: AppState, open: Open) {
                 },
                 if (update != null) MaterialTheme.colorScheme.primary else Color.Unspecified
             ) { open(Screen.UPDATES, null) }
+            GroupDivider()
+            var themeDialog by remember { mutableStateOf(false) }
+            MenuRow(painterResource(R.drawable.ic_theme), str(R.string.theme), themeLabel(state.theme)) { themeDialog = true }
+            if (themeDialog) ThemeDialog(state.theme, onDismiss = { themeDialog = false }) {
+                themeDialog = false; state.theme = it
+            }
         }
     }
 }
@@ -680,4 +687,38 @@ fun SsidScreen(state: AppState, trusted: Boolean) {
         }
         InfoText(str(R.string.case_sensitive))
     }
+}
+
+/* ====================================================================== */
+/*  Design (hell / dunkel)                                                */
+/* ====================================================================== */
+
+private fun themeLabel(theme: String) = when (theme) {
+    Prefs.THEME_LIGHT -> str(R.string.theme_light)
+    Prefs.THEME_DARK -> str(R.string.theme_dark)
+    else -> str(R.string.theme_system)
+}
+
+@Composable
+private fun ThemeDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(str(R.string.theme)) },
+        text = {
+            Column {
+                listOf(Prefs.THEME_SYSTEM, Prefs.THEME_LIGHT, Prefs.THEME_DARK).forEach { t ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { onPick(t) }.padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = t == current, onClick = { onPick(t) })
+                        Spacer(Modifier.width(8.dp))
+                        Text(themeLabel(t))
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } }
+    )
 }

@@ -240,4 +240,9 @@
     <string name="n_apps">%1$d apps</string>
     <string name="exclusions_tip">Only exclude apps that do not work with a VPN – e.g. some banking or streaming apps. Changes take effect immediately; a running connection is briefly re-established.</string>
     <string name="r_exclusions_changed">excluded apps changed</string>
+    <!-- Design -->
+    <string name="theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>
