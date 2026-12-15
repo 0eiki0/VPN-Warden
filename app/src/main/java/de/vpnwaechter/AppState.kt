@@ -138,6 +138,9 @@ class AppState(private val ctx: Context) {
         java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
             .format(java.util.Date(prefs.lastUpdateCheck))
 
+    /** Bildschirm, den die App öffnen soll (z. B. nach Antippen der Update-Benachrichtigung). */
+    var openRequest by mutableStateOf<Screen?>(null)
+
     var perms by mutableStateOf(PermStatus())
         private set
 

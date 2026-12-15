@@ -23,9 +23,9 @@ import java.net.URL
 import java.util.concurrent.TimeUnit
 
 /**
- * Sucht auf GitHub nach einer neuen Version und benachrichtigt nur – heruntergeladen und
- * installiert wird ausschließlich von Hand über die Release-Seite.
- * Standardmäßig AUS: Erst wenn der Nutzer es einschaltet, wird GitHub kontaktiert.
+ * Sucht auf GitHub nach einer neuen Version und benachrichtigt. Heruntergeladen und installiert
+ * wird erst, wenn der Nutzer es in der App auslöst (siehe [UpdateInstaller]).
+ * Standardmäßig AUS: Erst wenn der Nutzer es einschaltet, wird GitHub im Hintergrund kontaktiert.
  */
 object Updater {
     private const val REPO = "0eiki0/VPN-Warden"
@@ -34,7 +34,8 @@ object Updater {
     private const val WORK = "update-check"
 
     sealed class Result {
-        data class Available(val version: String, val url: String) : Result()
+        /** apk/sha256: Download-Links der Release-Dateien (null = im Release nicht gefunden) */
+        data class Available(val version: String, val url: String, val apk: String? = null, val sha256: String? = null) : Result()
         data object UpToDate : Result()
         data class Failed(val message: String) : Result()
     }
@@ -84,7 +85,15 @@ object Updater {
                 val page = json.optString("html_url")
                     // nur Seiten dieses Projekts öffnen
                     .takeIf { it.startsWith("https://github.com/$REPO/", ignoreCase = true) } ?: RELEASES_PAGE
-                if (isNewer(tag, installedVersion(ctx))) Result.Available(tag.removePrefix("v"), page)
+                // Nur Downloads aus den Releases dieses Projekts akzeptieren
+                val dl = "https://github.com/$REPO/releases/download/"
+                val assets = json.optJSONArray("assets")
+                val urls = (0 until (assets?.length() ?: 0)).mapNotNull { k ->
+                    assets!!.optJSONObject(k)?.optString("browser_download_url")
+                }.filter { it.startsWith(dl, ignoreCase = true) }
+                val apk = urls.firstOrNull { it.endsWith(".apk", ignoreCase = true) }
+                val sha = urls.firstOrNull { it.endsWith(".apk.sha256", ignoreCase = true) }
+                if (isNewer(tag, installedVersion(ctx))) Result.Available(tag.removePrefix("v"), page, apk, sha)
                 else Result.UpToDate
             } finally { conn.disconnect() }
         } catch (e: Exception) {
@@ -126,8 +135,13 @@ object Updater {
     fun notifyIfNew(ctx: Context, r: Result.Available) {
         val prefs = Prefs(ctx)
         if (prefs.notifiedVersion == r.version) return
+        // Öffnet die Update-Seite in der App (dort: herunterladen und installieren)
         val open = PendingIntent.getActivity(
-            ctx, 3, releaseIntent(r.url), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            ctx, 3,
+            Intent(ctx, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_OPEN, Screen.UPDATES.name)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = Notification.Builder(ctx, Notifications.CH_UPDATE)
             .setSmallIcon(R.drawable.ic_shield)

@@ -152,18 +152,19 @@ Ihr Verkehr geht direkt ins Internet, alles andere bleibt geschützt.
 - Unterstützung für Androids **„Durchgehend aktives VPN“**
 - Die Seite **Berechtigungen** zeigt, was noch fehlt, und führt mit einem Tipp zur richtigen Einstellung
 
-### Updates – keine neue Version verpassen
+### Updates – neue Versionen direkt in der App installieren
 
 <img src="docs/screenshots/de/updates.png" width="260" align="right" alt="Updates">
 
 Unter **System → Updates** kann die App **einmal täglich** auf GitHub nach einer neuen Version schauen.
-Das ist **standardmäßig aus** – solange du es nicht einschaltest, kontaktiert die App GitHub nie.
+Das ist **standardmäßig aus** – solange du es nicht einschaltest, kontaktiert die App GitHub nie im Hintergrund.
 
-- Gibt es eine neue Version, bekommst du eine **Benachrichtigung** – antippen öffnet die Download-Seite
-- **Nichts wird automatisch heruntergeladen oder installiert**: Die neue APK lädst du selbst, und Android
-  nimmt sie nur an, wenn sie mit demselben Schlüssel signiert ist wie die installierte App
-- Knopf **Jetzt prüfen** und Anzeige der installierten Version
-- An `api.github.com` geht nur die Abfrage nach der neuesten Version – keine Gerätedaten, keine Kennungen
+- Gibt es eine neue Version, bekommst du eine **Benachrichtigung** – antippen, dann **Herunterladen und installieren**
+- Vor der Installation prüft die App die **SHA-256-Prüfsumme** und dass das Update **mit demselben
+  Schlüssel signiert** ist – auch Android selbst lehnt alles andere ab
+- Dann nur noch Androids Installations-Dialog bestätigen – deine Einstellungen bleiben erhalten
+- Beim ersten Mal fragt Android, ob VPN Warden *„Unbekannte Apps installieren“* darf
+- Ohne deinen Tipp auf den Knopf wird nichts installiert; **Jetzt prüfen** sucht sofort
 
 <br clear="right">
 
@@ -210,6 +211,7 @@ außer deinem eigenen VPN-Verkehr – und, nur wenn du die optionale Update-Such
 | Genauer Standort, *Immer zulassen* | Android verrät den WLAN-Namen (SSID) nur Apps mit dieser Berechtigung. Der Standort wird nie gespeichert oder gesendet. |
 | Kamera | nur zum Scannen eines QR-Codes – wird beim ersten Scannen abgefragt |
 | Benachrichtigungen | dauerhafte Status-Benachrichtigung |
+| Unbekannte Apps installieren | nur um Updates direkt aus der App zu installieren – wird beim ersten Update abgefragt |
 | Akku-Optimierung ignorieren | damit Android die App nicht beendet |
 
 ## Häufige Fragen
@@ -233,7 +235,7 @@ laufende, wechselt VPN Warden automatisch.
 
 **Gibt es die App im Play Store?**
 Nein, VPN Warden wird über GitHub Releases verteilt. Jede Version ist mit demselben Schlüssel signiert – siehe unten.
-Schalte *System → Updates* ein, dann meldet die App, wenn eine neue Version erscheint.
+Schalte *System → Updates* ein, dann meldet die App neue Versionen – und installiert sie mit einem Tipp.
 
 ---
 

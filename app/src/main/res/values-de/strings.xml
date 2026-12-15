@@ -207,7 +207,7 @@
     <!-- Updates -->
     <string name="updates">Updates</string>
     <string name="update_check">Automatisch nach Updates suchen</string>
-    <string name="update_check_sub">Einmal täglich auf GitHub – du bekommst nur eine Benachrichtigung, nichts wird heruntergeladen oder installiert</string>
+    <string name="update_check_sub">Einmal täglich auf GitHub – du bekommst eine Benachrichtigung und entscheidest selbst, wann installiert wird</string>
     <string name="version">Version</string>
     <string name="installed_version">Installiert: Version %1$s</string>
     <string name="update_available">Version %1$s verfügbar</string>
@@ -216,13 +216,12 @@
     <string name="up_to_date_since">Aktuell – zuletzt geprüft %1$s</string>
     <string name="never_checked">Noch nicht geprüft</string>
     <string name="check_now">Jetzt prüfen</string>
-    <string name="open_download">Download-Seite öffnen</string>
-    <string name="update_info">Zum Prüfen fragt die App bei api.github.com nach der neuesten Version. GitHub sieht dabei deine IP-Adresse (bzw. die deines VPN-Servers, wenn das VPN an ist) – sonst wird nichts gesendet. Updates werden nie automatisch installiert: Die neue APK lädst du selbst von der Release-Seite, und Android nimmt sie nur an, wenn sie mit demselben Schlüssel signiert ist.</string>
+    <string name="update_info">Zum Prüfen fragt die App bei api.github.com nach der neuesten Version. GitHub sieht dabei deine IP-Adresse (bzw. die deines VPN-Servers, wenn das VPN an ist) – sonst wird nichts gesendet. Vor der Installation prüft die App die SHA-256-Prüfsumme und dass das Update mit demselben Schlüssel signiert ist; auch Android nimmt es nur dann an. Während des Updates ist das VPN kurz unterbrochen.</string>
     <string name="updates_on">Version %1$s · automatische Suche an</string>
     <string name="updates_off">Version %1$s · automatische Suche aus</string>
     <string name="ch_update">App-Updates</string>
     <string name="n_update_title">VPN Warden %1$s ist verfügbar</string>
-    <string name="n_update_text">Antippen, um die Download-Seite zu öffnen.</string>
+    <string name="n_update_text">Antippen zum Herunterladen und Installieren.</string>
     <!-- App-Ausnahmen -->
     <string name="exclusions">App-Ausnahmen</string>
     <string name="exclusions_info">Der Verkehr dieser Apps geht am VPN vorbei direkt ins Internet – auch während die Sperre bei Ausfall alles andere blockiert. Gilt für alle Verbindungen.</string>
@@ -244,4 +243,22 @@
     <string name="theme_system">Wie System</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
+    <!-- Update installieren -->
+    <string name="install_update">Update installieren</string>
+    <string name="install_sub">Version %1$s wird von GitHub geladen, geprüft und dann über die aktuelle Version installiert. Deine Einstellungen bleiben erhalten.</string>
+    <string name="download_install">%1$s herunterladen und installieren</string>
+    <string name="release_page">Release-Seite</string>
+    <string name="downloading">Wird heruntergeladen …</string>
+    <string name="verifying">Prüfsumme und Signatur werden geprüft …</string>
+    <string name="installing_hint">An Android übergeben – bitte die Installation bestätigen.</string>
+    <string name="install_perm_needed">Bitte einmalig „Unbekannte Apps installieren“ für VPN Warden erlauben und dann erneut auf den Knopf tippen.</string>
+    <string name="err_no_apk">Keine APK im Release gefunden</string>
+    <string name="err_no_checksum">Keine Prüfsumme (.sha256) im Release gefunden</string>
+    <string name="err_apk_too_big">Download ist unerwartet groß – abgebrochen</string>
+    <string name="err_checksum">Prüfsumme stimmt nicht – Datei wird nicht installiert</string>
+    <string name="err_apk_invalid">Die geladene Datei ist kein gültiges Update dieser App</string>
+    <string name="err_apk_not_newer">Die geladene Version ist nicht neuer als die installierte</string>
+    <string name="err_apk_signature">Das Update ist mit einem anderen Schlüssel signiert – nicht installiert</string>
+    <string name="log_update_installing">Update %1$s wird installiert</string>
+    <string name="log_update_failed">Update fehlgeschlagen: %1$s</string>
 </resources>

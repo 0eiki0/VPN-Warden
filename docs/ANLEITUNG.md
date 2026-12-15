@@ -70,7 +70,12 @@ startet sie erst wieder, wenn du sie öffnest oder das Handy neu startest.
 ## Updates (Menü „System → Updates“)
 - **Automatisch nach Updates suchen** (standardmäßig aus): Die App fragt einmal täglich bei GitHub
   nach der neuesten Version. Gibt es eine neuere, erscheint eine Benachrichtigung.
-- Antippen der Benachrichtigung oder **Download-Seite öffnen** führt zur Release-Seite. Dort die neue
-  `VPN-Warden-x.y.z.apk` herunterladen und öffnen – Android installiert sie als Update über die alte
-  Version, alle Einstellungen bleiben erhalten.
-- Es wird nie etwas automatisch heruntergeladen oder installiert. **Jetzt prüfen** sucht sofort.
+- Antippen der Benachrichtigung öffnet die Update-Seite der App → **Herunterladen und installieren**.
+  Die App lädt die neue Version, prüft Prüfsumme und Signatur und übergibt sie an Android.
+  Androids Dialog mit „Aktualisieren“ bestätigen – alle Einstellungen bleiben erhalten.
+- Beim ersten Mal führt die App zur Einstellung „Unbekannte Apps installieren“ – für VPN Warden
+  erlauben, zurück in die App und den Knopf erneut antippen.
+- Während des Updates wird die App kurz beendet und das VPN dabei unterbrochen; danach startet
+  sie automatisch wieder (bei eingeschaltetem Autostart unter Dauerbetrieb).
+- Ohne Tipp auf den Knopf wird nie etwas installiert. **Jetzt prüfen** sucht sofort,
+  **Release-Seite** zeigt die Änderungen auf GitHub.

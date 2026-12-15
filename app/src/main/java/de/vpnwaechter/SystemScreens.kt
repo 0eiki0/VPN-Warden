@@ -252,12 +252,58 @@ fun UpdatesScreen(state: AppState) {
                     onClick = { scope.launch { Updater.check(ctx) } },
                     enabled = !checking
                 ) { Text(str(R.string.check_now)) }
-                if (available != null) Button(onClick = {
+                if (available != null) TextButton(onClick = {
                     try { ctx.startActivity(Updater.releaseIntent(available.second)) }
                     catch (_: Exception) { Toast.makeText(ctx, Updater.RELEASES_PAGE, Toast.LENGTH_LONG).show() }
-                }) { Text(str(R.string.open_download)) }
+                }) { Text(str(R.string.release_page)) }
             }
         }
+
+        if (available != null) InstallCard(available.first)
         InfoText(str(R.string.update_info))
+    }
+}
+
+/** Herunterladen und installieren – mit Fortschritt und Fehlermeldung. */
+@Composable
+private fun InstallCard(version: String) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val st by UpdateInstaller.state.collectAsState()
+    var askedPermission by remember { mutableStateOf(false) }
+    val busy = st is UpdateInstaller.State.Downloading || st is UpdateInstaller.State.Verifying
+
+    Group(str(R.string.install_update)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ProvideTextStyle(MaterialTheme.typography.bodyMedium) { when (val s = st) {
+                is UpdateInstaller.State.Downloading -> {
+                    Text(str(R.string.downloading))
+                    if (s.progress != null) LinearProgressIndicator(progress = { s.progress }, Modifier.fillMaxWidth())
+                    else LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                UpdateInstaller.State.Verifying -> {
+                    Text(str(R.string.verifying)); LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                UpdateInstaller.State.Installing -> Text(str(R.string.installing_hint))
+                is UpdateInstaller.State.Failed -> Text(str(R.string.update_failed, s.message), color = MaterialTheme.colorScheme.error)
+                UpdateInstaller.State.Idle -> Text(
+                    if (askedPermission && !UpdateInstaller.canInstall(ctx)) str(R.string.install_perm_needed)
+                    else str(R.string.install_sub, version)
+                )
+            } }
+            Button(
+                onClick = {
+                    if (!UpdateInstaller.canInstall(ctx)) {
+                        askedPermission = true
+                        try { ctx.startActivity(UpdateInstaller.permissionIntent(ctx)) } catch (_: Exception) { }
+                    } else {
+                        UpdateInstaller.reset()
+                        scope.launch { UpdateInstaller.install(ctx) }
+                    }
+                },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text(str(R.string.download_install, version)) }
+        }
     }
 }

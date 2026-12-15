@@ -149,18 +149,19 @@ their traffic goes directly to the internet, everything else stays protected.
 - Support for Android's **Always-on VPN**
 - A **permissions page** shows what is still missing and takes you to the right setting with one tap
 
-### Updates – never miss a new version
+### Updates – install new versions from within the app
 
 <img src="docs/screenshots/en/updates.png" width="260" align="right" alt="Updates">
 
 Under **System → Updates** you can let the app check GitHub **once a day** for a new release.
-It is **off by default** – until you turn it on, the app never contacts GitHub.
+It is **off by default** – until you turn it on, the app never contacts GitHub in the background.
 
-- If there is a new version, you get a **notification** – tap it to open the download page
-- **Nothing is downloaded or installed automatically**: you download the new APK yourself, and Android
-  only accepts it if it is signed with the same key as the installed app
-- **Check now** button and display of the installed version
-- Only the request for the latest release is sent to `api.github.com` – no device data, no IDs
+- If there is a new version, you get a **notification** – tap it, then **Download and install**
+- Before installing, the app checks the **SHA-256 checksum** and that the update is **signed with the
+  same key** – Android itself also refuses anything else
+- Then simply confirm Android's install dialog – your settings are kept
+- The first time, Android asks you to allow *"Install unknown apps"* for VPN Warden
+- Nothing is installed without you tapping the button; **Check now** checks immediately
 
 <br clear="right">
 
@@ -202,6 +203,7 @@ your own VPN traffic – and, only if you turn on the optional update check, one
 | Precise location, *Allow all the time* | Android only reveals the Wi-Fi name (SSID) to apps with this permission. Location is never stored or sent. |
 | Camera | only for scanning a QR code – asked the first time you scan |
 | Notifications | permanent status notification |
+| Install unknown apps | only to install updates from within the app – asked the first time you install one |
 | Ignore battery optimizations | so Android does not stop the app |
 
 ## FAQ
@@ -225,7 +227,7 @@ running, VPN Warden switches automatically.
 
 **Is it on Google Play?**
 No, VPN Warden is distributed via GitHub Releases. Every release is signed with the same key – see below.
-Turn on *System → Updates* and the app will tell you when a new version is out.
+Turn on *System → Updates* and the app tells you when a new version is out – and installs it with one tap.
 
 ---
 

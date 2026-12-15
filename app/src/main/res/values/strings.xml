@@ -208,7 +208,7 @@
     <!-- Updates -->
     <string name="updates">Updates</string>
     <string name="update_check">Check for updates automatically</string>
-    <string name="update_check_sub">Once a day on GitHub – you only get a notification, nothing is downloaded or installed</string>
+    <string name="update_check_sub">Once a day on GitHub – you get a notification and decide yourself when to install</string>
     <string name="version">Version</string>
     <string name="installed_version">Installed: version %1$s</string>
     <string name="update_available">Version %1$s available</string>
@@ -217,13 +217,12 @@
     <string name="up_to_date_since">Up to date – last checked %1$s</string>
     <string name="never_checked">Not checked yet</string>
     <string name="check_now">Check now</string>
-    <string name="open_download">Open download page</string>
-    <string name="update_info">To check, the app asks api.github.com for the latest release. GitHub sees your IP address (or that of your VPN server while the VPN is on) – nothing else is sent. Updates are never installed automatically: you download the new APK yourself from the release page, and Android only accepts it if it is signed with the same key.</string>
+    <string name="update_info">To check, the app asks api.github.com for the latest release. GitHub sees your IP address (or that of your VPN server while the VPN is on) – nothing else is sent. Before installing, the app verifies the SHA-256 checksum and that the update is signed with the same key; Android also accepts it only then. The VPN is briefly interrupted while the app is updated.</string>
     <string name="updates_on">Version %1$s · automatic check on</string>
     <string name="updates_off">Version %1$s · automatic check off</string>
     <string name="ch_update">App updates</string>
     <string name="n_update_title">VPN Warden %1$s is available</string>
-    <string name="n_update_text">Tap to open the download page.</string>
+    <string name="n_update_text">Tap to download and install.</string>
     <!-- App-Ausnahmen -->
     <string name="exclusions">Excluded apps</string>
     <string name="exclusions_info">The traffic of these apps bypasses the VPN and goes directly to the internet – also while the kill switch blocks everything else. Applies to all connections.</string>
@@ -245,4 +244,22 @@
     <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <!-- Update installieren -->
+    <string name="install_update">Install update</string>
+    <string name="install_sub">Version %1$s is downloaded from GitHub, verified and then installed over the current version. Your settings are kept.</string>
+    <string name="download_install">Download and install %1$s</string>
+    <string name="release_page">Release page</string>
+    <string name="downloading">Downloading …</string>
+    <string name="verifying">Verifying checksum and signature …</string>
+    <string name="installing_hint">Handed over to Android – please confirm the installation.</string>
+    <string name="install_perm_needed">Please allow “Install unknown apps” for VPN Warden once, then tap the button again.</string>
+    <string name="err_no_apk">No APK found in the release</string>
+    <string name="err_no_checksum">No checksum (.sha256) found in the release</string>
+    <string name="err_apk_too_big">Download is unexpectedly large – cancelled</string>
+    <string name="err_checksum">Checksum does not match – file not installed</string>
+    <string name="err_apk_invalid">The downloaded file is not a valid update of this app</string>
+    <string name="err_apk_not_newer">The downloaded version is not newer than the installed one</string>
+    <string name="err_apk_signature">The update is signed with a different key – not installed</string>
+    <string name="log_update_installing">Installing update %1$s</string>
+    <string name="log_update_failed">Update failed: %1$s</string>
 </resources>

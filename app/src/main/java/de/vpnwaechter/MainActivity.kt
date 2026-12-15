@@ -48,12 +48,30 @@ private val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 data class Route(val screen: Screen, val arg: String? = null)
 
 class MainActivity : ComponentActivity() {
+    companion object {
+        /** Bildschirm, der beim Öffnen gezeigt werden soll (z. B. aus der Update-Benachrichtigung) */
+        const val EXTRA_OPEN = "open"
+    }
+
     private lateinit var state: AppState
+
+    private fun handleOpen(intent: android.content.Intent?) {
+        val name = intent?.getStringExtra(EXTRA_OPEN) ?: return
+        // nur bekannte Bildschirme, die ohne Zusatzangaben funktionieren
+        if (name == Screen.UPDATES.name) state.openRequest = Screen.UPDATES
+        intent.removeExtra(EXTRA_OPEN)
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleOpen(intent)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         state = AppState(this)
+        handleOpen(intent)
         if (Prefs(this).serviceEnabled) MonitorService.start(this)
         setContent {
             val dark = when (state.theme) {
@@ -89,6 +107,13 @@ fun AppRoot(state: AppState) {
     val open: (Screen, String?) -> Unit = { s, arg -> forward = true; stack.add(Route(s, arg)) }
     val back: () -> Unit = { forward = false; if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     BackHandler(enabled = stack.size > 1, onBack = back)
+    // Von außen angeforderter Bildschirm (Benachrichtigung)
+    LaunchedEffect(state.openRequest) {
+        state.openRequest?.let { s ->
+            if (stack.last().screen != s) { forward = true; stack.add(Route(s)) }
+            state.openRequest = null
+        }
+    }
 
     Scaffold(
         topBar = {
