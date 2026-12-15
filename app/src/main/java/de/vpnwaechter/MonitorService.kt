@@ -67,6 +67,17 @@ class MonitorService : Service() {
         }
     }
 
+    /** Die Teile eines Netzes, die für Regeln und Anzeige zählen (ohne Signalstärke & Co.). */
+    private fun relevant(c: NetworkCapabilities): List<Any?> {
+        val info = c.transportInfo as? WifiInfo
+        return listOf(
+            c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI),
+            c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR),
+            c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+            info?.ssid, info?.currentSecurityType,
+        )
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var prefs: Prefs
     private lateinit var cm: ConnectivityManager
@@ -80,8 +91,10 @@ class MonitorService : Service() {
 
     private val callback = object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-            networks[network] = caps
-            scheduleEvaluate(false)
+            val old = networks.put(network, caps)
+            // Android meldet auch jede Änderung der Signalstärke. Nur reagieren, wenn sich
+            // etwas für die Regeln Relevantes geändert hat – spart Aufwachen und Akku.
+            if (old == null || relevant(old) != relevant(caps)) scheduleEvaluate(false)
         }
         override fun onLost(network: Network) {
             networks.remove(network)
@@ -225,7 +238,12 @@ class MonitorService : Service() {
         val key = state.toString()
         val changed = key != lastEvaluatedKey
         lastEvaluatedKey = key
-        if (changed) EventLog.add(str(R.string.log_net, state.describe()))
+        if (changed) {
+            EventLog.add(str(R.string.log_net, state.describe()))
+            // Neues Netz -> Wiederverbinden sofort mit kurzen Abständen neu beginnen
+            retryCount = 0
+            retryJob?.cancel()
+        }
 
         val suppress = suppressRulesOnce
         suppressRulesOnce = false
@@ -239,7 +257,7 @@ class MonitorService : Service() {
         } else {
             maybeBlock(); maybeReconnect()
         }
-        updateNotification()
+        if (changed || force) updateNotification()
     }
 
     /** "Immer aktiv halten": wenn das VPN an sein soll, aber aus ist -> neu verbinden (mit Backoff). */
@@ -248,7 +266,11 @@ class MonitorService : Service() {
         if (retryJob?.isActive == true) return
         retryJob = scope.launch {
             while (shouldReconnect()) {
-                delay(listOf(2_000L, 5_000L, 15_000L, 30_000L, 60_000L)[retryCount.coerceAtMost(4)])
+                // Abstände wachsen, damit ein nicht erreichbarer Server nicht den ganzen Tag
+                // jede Minute das Funkmodul weckt. Bei gesperrtem Internet (Kill-Switch) höchstens
+                // 1 Minute, sonst bis 5 Minuten. Ein Netzwechsel setzt die Abstände zurück.
+                val steps = if (prefs.killSwitch) RETRY_KILL_SWITCH else RETRY_NORMAL
+                delay(steps[retryCount.coerceAtMost(steps.lastIndex)])
                 // Läuft gerade ein Verbindungsaufbau (kann bis ~10 s dauern), dessen Ende abwarten
                 while (TunnelManager.busy) delay(1_000)
                 if (!shouldReconnect()) break
@@ -272,4 +294,6 @@ class MonitorService : Service() {
         TunnelManager.state.value != Tunnel.State.UP && _net.value != NetState.None
 }
 
+private val RETRY_NORMAL = listOf(2_000L, 5_000L, 15_000L, 30_000L, 60_000L, 120_000L, 300_000L)
+private val RETRY_KILL_SWITCH = listOf(2_000L, 5_000L, 15_000L, 30_000L, 60_000L)
 private const val WifiManagerUnknownSsid = "<unknown ssid>"

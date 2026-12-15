@@ -233,6 +233,15 @@ rules, a kill switch and app exclusions. Only one VPN app can be active at a tim
 **Is VPN Warden free?**
 Yes – free and open source under the Apache 2.0 license, without ads, tracking or in-app purchases.
 
+**How much battery does VPN Warden use?**
+The app itself sleeps until Android reports a network change – it does not poll. Most of the battery
+goes to the WireGuard tunnel, and the biggest factor there is `PersistentKeepalive` in your
+configuration: `PersistentKeepalive = 25` sends a packet every 25 seconds whenever the phone is
+awake, keeping the mobile radio in its high-power state for longer. You usually
+only need it if your phone must be *reachable* from the server side; for normal browsing remove the
+line (or set it to `0`). With an unreachable server, reconnect attempts slow down to one every
+5 minutes (1 minute with the kill switch on).
+
 **Do I need a server?**
 Yes – VPN Warden is a *client*. It connects to your own WireGuard server (wg-easy, FRITZ!Box, OpenWrt, a VPS …).
 

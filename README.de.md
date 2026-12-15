@@ -243,6 +243,15 @@ also die eine oder die andere nutzen.
 **Ist VPN Warden kostenlos?**
 Ja – kostenlos und quelloffen unter der Apache-2.0-Lizenz, ohne Werbung, Tracking oder In-App-Käufe.
 
+**Wie viel Akku verbraucht VPN Warden?**
+Die App selbst schläft, bis Android einen Netzwechsel meldet – sie fragt nichts regelmäßig ab. Den
+meisten Akku braucht der WireGuard-Tunnel, und dort ist `PersistentKeepalive` in deiner Konfiguration
+der größte Faktor: `PersistentKeepalive = 25` sendet alle 25 Sekunden ein Paket, solange das Handy
+wach ist, und hält so das Mobilfunkmodul länger im stromhungrigen Zustand.
+Das brauchst du meist nur, wenn dein Handy *vom Server aus erreichbar* sein muss – zum normalen
+Surfen die Zeile löschen (oder `0` eintragen). Ist der Server nicht erreichbar, versucht die App es
+nach und nach nur noch alle 5 Minuten (mit Kill-Switch jede Minute).
+
 **Brauche ich einen eigenen Server?**
 Ja – VPN Warden ist ein *Client*. Die App verbindet sich mit deinem eigenen WireGuard-Server (wg-easy, FRITZ!Box, OpenWrt, ein VPS …).
 
