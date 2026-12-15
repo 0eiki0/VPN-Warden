@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.png" alt="VPN Warden Symbole" width="640"></p>
+<p align="center"><img src="docs/logo.png" alt="VPN Warden – automatische WireGuard-VPN-App für Android" width="640"></p>
 
-<h1 align="center">VPN Warden</h1>
+<h1 align="center">VPN Warden – automatisches WireGuard-VPN für Android</h1>
 
 <p align="center">
   <b>Dein eigenes WireGuard®-VPN – automatisch ein- und ausgeschaltet, je nachdem wo du bist.</b><br>
@@ -26,6 +26,12 @@
 ---
 
 ## Warum VPN Warden?
+
+VPN Warden ist ein kostenloser, quelloffener **WireGuard-Client für Android** mit **automatischen Regeln**:
+Er verbindet dein VPN in **öffentlichen oder fremden WLANs**, trennt es im **vertrauenswürdigen Heim-WLAN**
+und schützt dich mit einem **Kill-Switch**, wenn die Verbindung abbricht. Die App funktioniert mit jedem
+WireGuard-Server – z. B. **wg-easy**, **FRITZ!Box**, **OpenWrt**, **OPNsense / pfSense**, **UniFi**,
+**PiVPN** auf dem Raspberry Pi oder deinem eigenen VPS.
 
 Die offizielle WireGuard-App verbindet – aber sie weiß nicht, *wo* du gerade bist. VPN Warden schon:
 
@@ -215,6 +221,27 @@ außer deinem eigenen VPN-Verkehr – und, nur wenn du die optionale Update-Such
 | Akku-Optimierung ignorieren | damit Android die App nicht beendet |
 
 ## Häufige Fragen
+
+**Wie verbindet sich WireGuard automatisch in öffentlichen WLANs?**
+WireGuard-Konfiguration importieren, *Automatik* öffnen, *Automatische Regeln* einschalten und
+*In fremden WLANs* auf **Ein** stellen. Ab dann verbindet sich das VPN von selbst, sobald du in ein WLAN
+kommst, das nicht in deiner Liste vertrauenswürdiger WLANs steht.
+
+**Wie schaltet sich das VPN zuhause automatisch aus?**
+Dein Heim-WLAN unter *Automatik → Vertrauenswürdige WLANs* eintragen. Solange du damit verbunden bist,
+schaltet VPN Warden das VPN aus – und wieder ein, sobald du es verlässt.
+
+**Hat VPN Warden einen Kill-Switch?**
+Ja. *Dauerbetrieb → Sperre bei Ausfall (Kill-Switch)* einschalten: Soll das VPN an sein, steht aber nicht,
+wird der gesamte Internetverkehr (IPv4 + IPv6) gesperrt, bis der Tunnel wieder steht.
+
+**Kann VPN Warden die offizielle WireGuard-App ersetzen?**
+Ja. Die App nutzt die offizielle WireGuard-Tunnel-Bibliothek und dasselbe Konfigurationsformat und
+ergänzt automatische Regeln, Kill-Switch und App-Ausnahmen. Android erlaubt nur eine aktive VPN-App –
+also die eine oder die andere nutzen.
+
+**Ist VPN Warden kostenlos?**
+Ja – kostenlos und quelloffen unter der Apache-2.0-Lizenz, ohne Werbung, Tracking oder In-App-Käufe.
 
 **Brauche ich einen eigenen Server?**
 Ja – VPN Warden ist ein *Client*. Die App verbindet sich mit deinem eigenen WireGuard-Server (wg-easy, FRITZ!Box, OpenWrt, ein VPS …).

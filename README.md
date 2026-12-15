@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.png" alt="VPN Warden icons" width="640"></p>
+<p align="center"><img src="docs/logo.png" alt="VPN Warden – automatic WireGuard VPN app for Android" width="640"></p>
 
-<h1 align="center">VPN Warden</h1>
+<h1 align="center">VPN Warden – automatic WireGuard VPN for Android</h1>
 
 <p align="center">
   <b>Your own WireGuard® VPN – switched on and off automatically, depending on where you are.</b><br>
@@ -26,6 +26,11 @@
 ---
 
 ## Why VPN Warden?
+
+VPN Warden is a free, open-source **WireGuard client for Android** with **automatic rules**: it connects
+your VPN on **public or untrusted Wi-Fi**, disconnects it on your **trusted home Wi-Fi**, and protects you
+with a **kill switch** when the connection drops. It works with every WireGuard server – e.g.
+**wg-easy**, **FRITZ!Box**, **OpenWrt**, **OPNsense / pfSense**, **UniFi**, **PiVPN** on a Raspberry Pi or your own VPS.
 
 The official WireGuard app connects – but it doesn't know *where* you are. VPN Warden does:
 
@@ -207,6 +212,26 @@ your own VPN traffic – and, only if you turn on the optional update check, one
 | Ignore battery optimizations | so Android does not stop the app |
 
 ## FAQ
+
+**How do I make WireGuard connect automatically on public Wi-Fi?**
+Import your WireGuard configuration, open *Automation*, switch on *Automatic rules* and set
+*On unknown Wi-Fi* to **On**. From then on the VPN connects by itself whenever you join a Wi-Fi network
+that is not on your trusted list.
+
+**How do I turn the VPN off automatically at home?**
+Add your home network under *Automation → Trusted Wi-Fi networks*. Whenever you are connected to it,
+VPN Warden switches the VPN off – and on again as soon as you leave.
+
+**Does VPN Warden have a kill switch?**
+Yes. Turn on *Persistence → Block when down (kill switch)*: if the VPN should be on but isn't connected,
+all internet traffic (IPv4 + IPv6) is blocked until the tunnel is back.
+
+**Can VPN Warden replace the official WireGuard app?**
+Yes. It uses the official WireGuard tunnel library and the same configuration format, and adds automatic
+rules, a kill switch and app exclusions. Only one VPN app can be active at a time, so use one or the other.
+
+**Is VPN Warden free?**
+Yes – free and open source under the Apache 2.0 license, without ads, tracking or in-app purchases.
 
 **Do I need a server?**
 Yes – VPN Warden is a *client*. It connects to your own WireGuard server (wg-easy, FRITZ!Box, OpenWrt, a VPS …).
