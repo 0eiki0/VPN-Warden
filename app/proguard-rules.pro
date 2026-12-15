@@ -6,3 +6,6 @@
 # Hilfreiche Zeilennummern in Absturzberichten behalten
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Die WireGuard-Bibliothek nutzt JSR-305-Annotationen (@Nonnull …), die zur Laufzeit nicht gebraucht werden
+-dontwarn javax.annotation.**

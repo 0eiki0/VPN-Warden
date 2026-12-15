@@ -69,5 +69,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // QR-Scanner: ZXing, freie Software (Apache 2.0) – ohne Google-Play-Dienste
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 }

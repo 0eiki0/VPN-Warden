@@ -44,6 +44,7 @@ Kein Tracking, keine Werbung, kein Konto, keine Cloud. Deine Schlüssel verlasse
 `VPN-Warden-x.y.z.apk` am Handy öffnen und die Installation aus dieser Quelle erlauben.
 
 - Android 12 oder neuer, 64-Bit-ARM (alle aktuellen Handys, z. B. Google Pixel, Samsung Galaxy)
+- **Keine Google-Dienste nötig** – läuft auch mit GrapheneOS, /e/OS, LineageOS und auf anderen Handys ohne Google
 - Du brauchst einen eigenen WireGuard-Server (z. B. [wg-easy](https://github.com/wg-easy/wg-easy), eine FRITZ!Box, einen Router oder einen VPS)
 - Die App spricht **Deutsch** und **Englisch** und richtet sich nach der Sprache des Handys. Ab Android 13
   lässt sich die Sprache auch pro App wählen: *Einstellungen → Apps → VPN Warden → Sprache*.
@@ -190,6 +191,7 @@ außer deinem eigenen VPN-Verkehr – und, nur wenn du die optionale Update-Such
 |---|---|
 | VPN | um den Tunnel aufzubauen |
 | Genauer Standort, *Immer zulassen* | Android verrät den WLAN-Namen (SSID) nur Apps mit dieser Berechtigung. Der Standort wird nie gespeichert oder gesendet. |
+| Kamera | nur zum Scannen eines QR-Codes – wird beim ersten Scannen abgefragt |
 | Benachrichtigungen | dauerhafte Status-Benachrichtigung |
 | Akku-Optimierung ignorieren | damit Android die App nicht beendet |
 
@@ -259,7 +261,7 @@ die APK mit dem Schlüssel aus den Repository-Secrets (`KEYSTORE_BASE64`, `KEYST
 - [wireguard-android](https://git.zx2c4.com/wireguard-android/) Tunnel-Bibliothek – Apache License 2.0
 - [wireguard-go](https://git.zx2c4.com/wireguard-go/) (mitgelieferte native Bibliothek) – MIT License
 - AndroidX / Jetpack Compose / Kotlin – Apache License 2.0
-- Google Code-Scanner (Play-Dienste) – [Google APIs Terms of Service](https://developers.google.com/terms)
+- [ZXing](https://github.com/zxing/zxing) / [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) QR-Scanner – Apache License 2.0
 
 „WireGuard“ und das „WireGuard“-Logo sind eingetragene Marken von Jason A. Donenfeld.
 VPN Warden ist ein unabhängiges Projekt und steht in keiner Verbindung zum WireGuard-Projekt.

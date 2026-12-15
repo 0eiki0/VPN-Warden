@@ -11,7 +11,8 @@
 1. App öffnen → **Verbindungen** → *QR-Code scannen*, *.conf-Datei importieren*
    oder *Text einfügen* (dieselben Daten wie für die offizielle WireGuard-App), Namen vergeben.
    Beliebig viele Verbindungen möglich (z. B. „Zuhause“, „Büro“).
-   Der QR-Scanner kommt von den Google-Play-Diensten; beim ersten Mal wird er evtl. kurz nachgeladen.
+   Beim ersten Scannen fragt die App nach der Kamera-Berechtigung (nur dafür wird sie gebraucht).
+   Der Scanner ist freie Software (ZXing) und funktioniert auch ohne Google-Dienste.
 2. Den großen runden Knopf antippen → VPN-Anfrage von Android bestätigen.
 3. Unter **System → Berechtigungen** alles auf ✅ bringen:
    - Benachrichtigungen

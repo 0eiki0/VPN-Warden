@@ -45,7 +45,8 @@
     <string name="n_missing">%1$d missing</string>
     <string name="no_events">No events</string>
     <string name="err_file">Could not read the file, or it is not a WireGuard configuration (too large)</string>
-    <string name="err_qr_load">Could not load the QR scanner: %1$s</string>
+    <string name="err_camera">Camera access was denied – the QR scanner needs the camera</string>
+    <string name="scan_prompt">Scan the WireGuard QR code</string>
     <string name="err_qr_empty">The QR code contains no text</string>
     <string name="err_scan">Scan failed: %1$s</string>
     <string name="name_hint">Name, e.g. Home</string>

@@ -31,11 +31,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.google.android.gms.common.moduleinstall.ModuleInstall
-import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import com.google.zxing.client.android.Intents
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.backend.Tunnel
 
 typealias Open = (Screen, String?) -> Unit
@@ -248,22 +246,32 @@ fun rememberConfigSources(onResult: (text: String, suggestedName: String?) -> Un
         }?.removeSuffix(".conf")
         if (text == null) onError(str(R.string.err_file)) else onResult(text, name)
     }
+    // QR-Scanner: ZXing (freie Software, ohne Google-Play-Dienste); fragt selbst nach der Kamera
+    val qrLauncher = rememberLauncherForActivityResult(ScanContract()) { r ->
+        val raw = r.contents
+        when {
+            raw == null ->
+                // null = abgebrochen – oder Kamera-Berechtigung verweigert
+                if (r.originalIntent?.hasExtra(Intents.Scan.MISSING_CAMERA_PERMISSION) == true)
+                    onError(str(R.string.err_camera))
+            raw.isBlank() -> onError(str(R.string.err_qr_empty))
+            else -> onResult(raw, null)
+        }
+    }
     return remember {
         ConfigSources(
             scanQr = {
-                val scanner = GmsBarcodeScanning.getClient(
-                    ctx, GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
-                )
-                ModuleInstall.getClient(ctx).installModules(ModuleInstallRequest.newBuilder().addApi(scanner).build())
-                    .addOnFailureListener { onError(str(R.string.err_qr_load, it.message.orEmpty())) }
-                    .addOnSuccessListener {
-                        scanner.startScan()
-                            .addOnSuccessListener { code ->
-                                val raw = code.rawValue
-                                if (raw.isNullOrBlank()) onError(str(R.string.err_qr_empty)) else onResult(raw, null)
-                            }
-                            .addOnFailureListener { onError(str(R.string.err_scan, it.message.orEmpty())) }
-                    }
+                try {
+                    qrLauncher.launch(
+                        ScanOptions()
+                            .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                            .setPrompt(str(R.string.scan_prompt))
+                            .setBeepEnabled(false)
+                            .setOrientationLocked(false)
+                    )
+                } catch (e: Exception) {
+                    onError(str(R.string.err_scan, e.message ?: e.javaClass.simpleName))
+                }
             },
             pickFile = { fileLauncher.launch(arrayOf("*/*")) }
         )

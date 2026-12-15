@@ -44,6 +44,7 @@ No tracking, no ads, no account, no cloud. Your keys never leave your phone.
 `VPN-Warden-x.y.z.apk` on your phone and allow installation from this source.
 
 - Android 12 or newer, 64-bit ARM (all current phones, e.g. Google Pixel, Samsung Galaxy)
+- **No Google services needed** – also works on GrapheneOS, /e/OS, LineageOS and other phones without Google
 - You need your own WireGuard server (e.g. [wg-easy](https://github.com/wg-easy/wg-easy), a FRITZ!Box, a router or a VPS)
 - The app speaks **English** and **German** and follows your phone's language. On Android 13+ you can
   also choose the language per app under *Settings → Apps → VPN Warden → Language*.
@@ -183,6 +184,7 @@ your own VPN traffic – and, only if you turn on the optional update check, one
 |---|---|
 | VPN | to create the tunnel |
 | Precise location, *Allow all the time* | Android only reveals the Wi-Fi name (SSID) to apps with this permission. Location is never stored or sent. |
+| Camera | only for scanning a QR code – asked the first time you scan |
 | Notifications | permanent status notification |
 | Ignore battery optimizations | so Android does not stop the app |
 
@@ -252,7 +254,7 @@ checks the certificate fingerprint and attaches the APK to a new release.
 - [wireguard-android](https://git.zx2c4.com/wireguard-android/) tunnel library – Apache License 2.0
 - [wireguard-go](https://git.zx2c4.com/wireguard-go/) (bundled native library) – MIT License
 - AndroidX / Jetpack Compose / Kotlin – Apache License 2.0
-- Google code scanner (Play services) – [Google APIs Terms of Service](https://developers.google.com/terms)
+- [ZXing](https://github.com/zxing/zxing) / [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded) QR scanner – Apache License 2.0
 
 “WireGuard” and the “WireGuard” logo are registered trademarks of Jason A. Donenfeld.
 VPN Warden is an independent project and is not affiliated with or endorsed by the WireGuard project.
