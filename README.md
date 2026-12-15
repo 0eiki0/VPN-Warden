@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" alt="VPN Warden – automatic WireGuard VPN app for Android" width="640"></p>
+<p align="center"><img src="docs/icon.png" alt="VPN Warden – automatic WireGuard VPN app for Android" width="160"></p>
 
 <h1 align="center">VPN Warden – automatic WireGuard VPN for Android</h1>
 
