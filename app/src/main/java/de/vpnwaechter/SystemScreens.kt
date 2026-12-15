@@ -38,6 +38,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.wireguard.android.backend.Tunnel
+import kotlinx.coroutines.launch
 
 /* ====================================================================== */
 /*  Dauerbetrieb                                                          */
@@ -182,5 +183,86 @@ fun LogScreen() {
                 )
             }
         }
+    }
+}
+
+/* ====================================================================== */
+/*  Updates                                                               */
+/* ====================================================================== */
+
+/** Bekannte neuere Version: aus der letzten Prüfung oder gespeichert von früher. */
+@Composable
+fun availableUpdate(state: AppState): Pair<String, String>? {
+    val ctx = LocalContext.current
+    val last by Updater.last.collectAsState()
+    val installed = remember { Updater.installedVersion(ctx) }
+    return when (val l = last) {
+        is Updater.Result.Available -> l.version to l.url
+        Updater.Result.UpToDate -> null
+        else -> state.storedUpdate()?.takeIf { Updater.isNewer(it.first, installed) }
+    }
+}
+
+@Composable
+fun UpdatesScreen(state: AppState) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val last by Updater.last.collectAsState()
+    val checking by Updater.checking.collectAsState()
+    val installed = remember { Updater.installedVersion(ctx) }
+    val available = availableUpdate(state)
+
+    ScreenColumn {
+        Group(str(R.string.updates)) {
+            SwitchRow(str(R.string.update_check), str(R.string.update_check_sub), state.updateCheck) {
+                state.updateCheck = it
+            }
+        }
+
+        Group(str(R.string.version)) {
+            ListItem(
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leadingContent = {
+                    if (available != null) IconBubble(rememberVectorPainter(Icons.Filled.Info),
+                        tint = MaterialTheme.colorScheme.onPrimary, bg = MaterialTheme.colorScheme.primary)
+                    else IconBubble(rememberVectorPainter(Icons.Filled.CheckCircle))
+                },
+                headlineContent = {
+                    Text(
+                        if (available != null) str(R.string.update_available, available.first)
+                        else str(R.string.installed_version, installed),
+                        fontWeight = FontWeight.Medium
+                    )
+                },
+                supportingContent = {
+                    Text(
+                        when {
+                            checking -> str(R.string.update_checking)
+                            last is Updater.Result.Failed ->
+                                str(R.string.update_failed, (last as Updater.Result.Failed).message)
+                            available != null -> str(R.string.installed_version, installed)
+                            state.lastUpdateCheck() > 0 -> str(R.string.up_to_date_since, state.lastUpdateCheckText())
+                            else -> str(R.string.never_checked)
+                        },
+                        color = if (!checking && last is Updater.Result.Failed) MaterialTheme.colorScheme.error
+                        else Color.Unspecified
+                    )
+                }
+            )
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+            ) {
+                OutlinedButton(
+                    onClick = { scope.launch { Updater.check(ctx) } },
+                    enabled = !checking
+                ) { Text(str(R.string.check_now)) }
+                if (available != null) Button(onClick = {
+                    try { ctx.startActivity(Updater.releaseIntent(available.second)) }
+                    catch (_: Exception) { Toast.makeText(ctx, Updater.RELEASES_PAGE, Toast.LENGTH_LONG).show() }
+                }) { Text(str(R.string.open_download)) }
+            }
+        }
+        InfoText(str(R.string.update_info))
     }
 }

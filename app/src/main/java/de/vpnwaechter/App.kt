@@ -17,5 +17,6 @@ class App : Application() {
         Notifications.createChannels(this)
         TunnelManager.init(this)
         if (Prefs(this).serviceEnabled) Watchdog.schedule(this)
+        if (Prefs(this).updateCheck) Updater.schedule(this)
     }
 }

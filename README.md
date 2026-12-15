@@ -34,6 +34,7 @@ The official WireGuard app connects – but it doesn't know *where* you are. VPN
 - 📶 **On mobile data** → your choice: on, off or unchanged
 - 🛑 **If the VPN drops** → internet is **blocked** until the tunnel is back (kill switch)
 - 🔁 **Always running** → survives reboots, app updates and Android's battery saver
+- 🔔 **Update notification** (optional) → tells you when a new version is on GitHub
 
 No tracking, no ads, no account, no cloud. Your keys never leave your phone.
 
@@ -131,6 +132,21 @@ The rules apply on every network change. If you switch manually, that applies un
 - Support for Android's **Always-on VPN**
 - A **permissions page** shows what is still missing and takes you to the right setting with one tap
 
+### Updates – never miss a new version
+
+<img src="docs/screenshots/en/updates.png" width="260" align="right" alt="Updates">
+
+Under **System → Updates** you can let the app check GitHub **once a day** for a new release.
+It is **off by default** – until you turn it on, the app never contacts GitHub.
+
+- If there is a new version, you get a **notification** – tap it to open the download page
+- **Nothing is downloaded or installed automatically**: you download the new APK yourself, and Android
+  only accepts it if it is signed with the same key as the installed app
+- **Check now** button and display of the installed version
+- Only the request for the latest release is sent to `api.github.com` – no device data, no IDs
+
+<br clear="right">
+
 ### Event log – see what happened and why
 
 <img src="docs/screenshots/en/log.png" width="260" align="right" alt="Event log">
@@ -161,7 +177,7 @@ The log stays on the phone and is only kept in memory.
 ## Privacy & permissions
 
 VPN Warden has **no tracking, no ads, no analytics and no account**. Nothing leaves your phone except
-your own VPN traffic. Your WireGuard keys are excluded from cloud backups and device transfers.
+your own VPN traffic – and, only if you turn on the optional update check, one request a day to GitHub. Your WireGuard keys are excluded from cloud backups and device transfers.
 
 | Permission | Why |
 |---|---|
@@ -188,6 +204,7 @@ running, VPN Warden switches automatically.
 
 **Is it on Google Play?**
 No, VPN Warden is distributed via GitHub Releases. Every release is signed with the same key – see below.
+Turn on *System → Updates* and the app will tell you when a new version is out.
 
 ---
 

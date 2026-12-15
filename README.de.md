@@ -34,6 +34,7 @@ Die offizielle WireGuard-App verbindet – aber sie weiß nicht, *wo* du gerade 
 - 📶 **Im Mobilfunk** → wie du willst: an, aus oder unverändert
 - 🛑 **Fällt das VPN aus** → das Internet wird **gesperrt**, bis der Tunnel wieder steht (Kill-Switch)
 - 🔁 **Läuft dauerhaft** → übersteht Neustarts, App-Updates und Androids Akku-Sparmodus
+- 🔔 **Update-Hinweis** (optional) → meldet sich, wenn auf GitHub eine neue Version bereitsteht
 
 Kein Tracking, keine Werbung, kein Konto, keine Cloud. Deine Schlüssel verlassen nie dein Handy.
 
@@ -133,6 +134,21 @@ Die Regeln greifen bei jedem Netzwechsel. Schaltest du von Hand, gilt das bis zu
 - Unterstützung für Androids **„Durchgehend aktives VPN“**
 - Die Seite **Berechtigungen** zeigt, was noch fehlt, und führt mit einem Tipp zur richtigen Einstellung
 
+### Updates – keine neue Version verpassen
+
+<img src="docs/screenshots/de/updates.png" width="260" align="right" alt="Updates">
+
+Unter **System → Updates** kann die App **einmal täglich** auf GitHub nach einer neuen Version schauen.
+Das ist **standardmäßig aus** – solange du es nicht einschaltest, kontaktiert die App GitHub nie.
+
+- Gibt es eine neue Version, bekommst du eine **Benachrichtigung** – antippen öffnet die Download-Seite
+- **Nichts wird automatisch heruntergeladen oder installiert**: Die neue APK lädst du selbst, und Android
+  nimmt sie nur an, wenn sie mit demselben Schlüssel signiert ist wie die installierte App
+- Knopf **Jetzt prüfen** und Anzeige der installierten Version
+- An `api.github.com` geht nur die Abfrage nach der neuesten Version – keine Gerätedaten, keine Kennungen
+
+<br clear="right">
+
 ### Protokoll – sehen, was passiert ist und warum
 
 <img src="docs/screenshots/de/log.png" width="260" align="right" alt="Protokoll">
@@ -167,7 +183,7 @@ Alle Details: **[Ausführliche Anleitung](docs/ANLEITUNG.md)**
 ## Datenschutz & Berechtigungen
 
 VPN Warden hat **kein Tracking, keine Werbung, keine Analyse und kein Konto**. Nichts verlässt dein Handy
-außer deinem eigenen VPN-Verkehr. Deine WireGuard-Schlüssel sind von Cloud-Sicherungen und der
+außer deinem eigenen VPN-Verkehr – und, nur wenn du die optionale Update-Suche einschaltest, eine Anfrage pro Tag an GitHub. Deine WireGuard-Schlüssel sind von Cloud-Sicherungen und der
 Übertragung auf ein neues Handy ausgeschlossen.
 
 | Berechtigung | Wofür |
@@ -195,6 +211,7 @@ laufende, wechselt VPN Warden automatisch.
 
 **Gibt es die App im Play Store?**
 Nein, VPN Warden wird über GitHub Releases verteilt. Jede Version ist mit demselben Schlüssel signiert – siehe unten.
+Schalte *System → Updates* ein, dann meldet die App, wenn eine neue Version erscheint.
 
 ---
 

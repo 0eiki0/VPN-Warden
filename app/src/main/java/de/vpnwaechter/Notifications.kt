@@ -10,8 +10,10 @@ import android.content.Intent
 object Notifications {
     const val CH_STATUS = "status"
     const val CH_ALERT = "alert"
+    const val CH_UPDATE = "update"
     const val ID_STATUS = 1
     const val ID_PERMISSION = 2
+    const val ID_UPDATE = 3
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
@@ -21,6 +23,9 @@ object Notifications {
         )
         nm.createNotificationChannel(
             NotificationChannel(CH_ALERT, str(R.string.ch_alert), NotificationManager.IMPORTANCE_HIGH)
+        )
+        nm.createNotificationChannel(
+            NotificationChannel(CH_UPDATE, str(R.string.ch_update), NotificationManager.IMPORTANCE_DEFAULT)
         )
     }
 

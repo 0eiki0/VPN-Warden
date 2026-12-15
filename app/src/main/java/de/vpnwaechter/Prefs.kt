@@ -145,6 +145,31 @@ class Prefs(context: Context) {
         get() = Target.decode(sp.getString("mobile", null), Target.Connect(null))
         set(v) = sp.edit { putString("mobile", v.encode()) }
 
+    // ---------------- Updates ----------------
+
+    /** Täglich auf GitHub nach neuen Versionen suchen (Standard: aus). */
+    var updateCheck: Boolean
+        get() = sp.getBoolean("updateCheck", false)
+        set(v) = sp.edit { putBoolean("updateCheck", v) }
+
+    var lastUpdateCheck: Long
+        get() = sp.getLong("lastUpdateCheck", 0)
+        set(v) = sp.edit { putLong("lastUpdateCheck", v) }
+
+    /** Zuletzt gefundene neuere Version (null = keine). */
+    var availableVersion: String?
+        get() = sp.getString("availableVersion", null)
+        set(v) = sp.edit { putString("availableVersion", v) }
+
+    var availableUrl: String?
+        get() = sp.getString("availableUrl", null)
+        set(v) = sp.edit { putString("availableUrl", v) }
+
+    /** Für diese Version wurde schon benachrichtigt. */
+    var notifiedVersion: String?
+        get() = sp.getString("notifiedVersion", null)
+        set(v) = sp.edit { putString("notifiedVersion", v) }
+
     companion object {
         fun newId(): String = UUID.randomUUID().toString().take(8)
     }

@@ -31,6 +31,7 @@ enum class Screen(private val titleRes: Int) {
     UNTRUSTED(R.string.untrusted_wifis),
     PERSIST(R.string.persist),
     PERMS(R.string.permissions),
+    UPDATES(R.string.updates),
     LOG(R.string.log);
 
     val title: String get() = str(titleRes)
@@ -108,6 +109,7 @@ fun AppRoot(state: AppState) {
                     Screen.PERSIST -> PersistScreen(state)
                     Screen.PERMS -> PermsScreen(state)
                     Screen.LOG -> LogScreen()
+                    Screen.UPDATES -> UpdatesScreen(state)
                 }
             }
         }

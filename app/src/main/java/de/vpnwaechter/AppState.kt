@@ -116,6 +116,20 @@ class AppState(private val ctx: Context) {
         else { MonitorService.start(ctx, MonitorService.ACTION_STOP); Watchdog.cancel(ctx) }
     })
 
+    // ---------------- Updates ----------------
+    var updateCheck by stored(prefs.updateCheck, { prefs.updateCheck = it }, {
+        if (prefs.updateCheck) Updater.schedule(ctx) else Updater.cancel(ctx)
+    })
+
+    fun storedUpdate(): Pair<String, String>? =
+        prefs.availableVersion?.let { it to (prefs.availableUrl ?: Updater.RELEASES_PAGE) }
+
+    fun lastUpdateCheck(): Long = prefs.lastUpdateCheck
+
+    fun lastUpdateCheckText(): String =
+        java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+            .format(java.util.Date(prefs.lastUpdateCheck))
+
     var perms by mutableStateOf(PermStatus())
         private set
 

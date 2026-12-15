@@ -203,4 +203,23 @@
     <string name="log_added">Verbindung „%1$s“ hinzugefügt</string>
     <string name="log_changed">Verbindung „%1$s“ geändert</string>
     <string name="log_watchdog">Watchdog: Dienst wird neu gestartet</string>
+    <!-- Updates -->
+    <string name="updates">Updates</string>
+    <string name="update_check">Automatisch nach Updates suchen</string>
+    <string name="update_check_sub">Einmal täglich auf GitHub – du bekommst nur eine Benachrichtigung, nichts wird heruntergeladen oder installiert</string>
+    <string name="version">Version</string>
+    <string name="installed_version">Installiert: Version %1$s</string>
+    <string name="update_available">Version %1$s verfügbar</string>
+    <string name="update_checking">Wird geprüft …</string>
+    <string name="update_failed">Prüfung fehlgeschlagen: %1$s</string>
+    <string name="up_to_date_since">Aktuell – zuletzt geprüft %1$s</string>
+    <string name="never_checked">Noch nicht geprüft</string>
+    <string name="check_now">Jetzt prüfen</string>
+    <string name="open_download">Download-Seite öffnen</string>
+    <string name="update_info">Zum Prüfen fragt die App bei api.github.com nach der neuesten Version. GitHub sieht dabei deine IP-Adresse (bzw. die deines VPN-Servers, wenn das VPN an ist) – sonst wird nichts gesendet. Updates werden nie automatisch installiert: Die neue APK lädst du selbst von der Release-Seite, und Android nimmt sie nur an, wenn sie mit demselben Schlüssel signiert ist.</string>
+    <string name="updates_on">Version %1$s · automatische Suche an</string>
+    <string name="updates_off">Version %1$s · automatische Suche aus</string>
+    <string name="ch_update">App-Updates</string>
+    <string name="n_update_title">VPN Warden %1$s ist verfügbar</string>
+    <string name="n_update_text">Antippen, um die Download-Seite zu öffnen.</string>
 </resources>

@@ -26,7 +26,7 @@
 ## Menü-Aufbau
 - **Startseite:** großer Ein/Aus-Knopf, Auswahl der Verbindung, aktuelles Netz, Status der Automatik
 - **Einstellungen:** Verbindungen (Liste → Details je Verbindung) · Automatik (mit Untermenüs für WLAN-Listen) · Dauerbetrieb
-- **System:** Berechtigungen · Protokoll
+- **System:** Berechtigungen · Protokoll · Updates
 
 ## Regeln (Menü „Automatik“)
 - **Vertrauenswürdige WLANs → VPN AUS** (z. B. dein Heim-WLAN). Zählt nur, wenn das WLAN ein Passwort hat –
@@ -55,3 +55,11 @@ Ein WLAN kann nur in einer der beiden Listen stehen. Die Regeln greifen bei jede
 **Nicht möglich:** Eine normale App kann sich nicht gegen Deinstallation oder „Beenden erzwingen“
 schützen – das geht nur mit Geräteverwaltung (MDM/Device Owner). Nach „Beenden erzwingen“
 startet sie erst wieder, wenn du sie öffnest oder das Handy neu startest.
+
+## Updates (Menü „System → Updates“)
+- **Automatisch nach Updates suchen** (standardmäßig aus): Die App fragt einmal täglich bei GitHub
+  nach der neuesten Version. Gibt es eine neuere, erscheint eine Benachrichtigung.
+- Antippen der Benachrichtigung oder **Download-Seite öffnen** führt zur Release-Seite. Dort die neue
+  `VPN-Warden-x.y.z.apk` herunterladen und öffnen – Android installiert sie als Update über die alte
+  Version, alle Einstellungen bleiben erhalten.
+- Es wird nie etwas automatisch heruntergeladen oder installiert. **Jetzt prüfen** sucht sofort.

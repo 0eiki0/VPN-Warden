@@ -202,6 +202,17 @@ fun HomeScreen(state: AppState, open: Open) {
             GroupDivider()
             MenuRow(Icons.AutoMirrored.Filled.List, str(R.string.log),
                 log.firstOrNull()?.substringAfter("  ") ?: str(R.string.no_events)) { open(Screen.LOG, null) }
+            GroupDivider()
+            val update = availableUpdate(state)
+            MenuRow(
+                Icons.Filled.Info, str(R.string.updates),
+                when {
+                    update != null -> str(R.string.update_available, update.first)
+                    state.updateCheck -> str(R.string.updates_on, Updater.installedVersion(ctx))
+                    else -> str(R.string.updates_off, Updater.installedVersion(ctx))
+                },
+                if (update != null) MaterialTheme.colorScheme.primary else Color.Unspecified
+            ) { open(Screen.UPDATES, null) }
         }
     }
 }
