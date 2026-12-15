@@ -145,6 +145,13 @@ class Prefs(context: Context) {
         get() = Target.decode(sp.getString("mobile", null), Target.Connect(null))
         set(v) = sp.edit { putString("mobile", v.encode()) }
 
+    // ---------------- App-Ausnahmen ----------------
+
+    /** Apps (Paketnamen), deren Verkehr am VPN vorbeigeht – gilt für alle Verbindungen. */
+    var excludedApps: Set<String>
+        get() = sp.getStringSet("excludedApps", emptySet())!!.toSet()
+        set(v) = sp.edit { putStringSet("excludedApps", v) }
+
     // ---------------- Updates ----------------
 
     /** Täglich auf GitHub nach neuen Versionen suchen (Standard: aus). */

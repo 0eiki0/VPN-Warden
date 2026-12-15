@@ -26,7 +26,7 @@
 
 ## Menü-Aufbau
 - **Startseite:** großer Ein/Aus-Knopf, Auswahl der Verbindung, aktuelles Netz, Status der Automatik
-- **Einstellungen:** Verbindungen (Liste → Details je Verbindung) · Automatik (mit Untermenüs für WLAN-Listen) · Dauerbetrieb
+- **Einstellungen:** Verbindungen (Liste → Details je Verbindung) · Automatik (mit Untermenüs für WLAN-Listen) · App-Ausnahmen · Dauerbetrieb
 - **System:** Berechtigungen · Protokoll · Updates
 
 ## Regeln (Menü „Automatik“)
@@ -56,6 +56,16 @@ Ein WLAN kann nur in einer der beiden Listen stehen. Die Regeln greifen bei jede
 **Nicht möglich:** Eine normale App kann sich nicht gegen Deinstallation oder „Beenden erzwingen“
 schützen – das geht nur mit Geräteverwaltung (MDM/Device Owner). Nach „Beenden erzwingen“
 startet sie erst wieder, wenn du sie öffnest oder das Handy neu startest.
+
+## App-Ausnahmen (Menü „App-Ausnahmen“)
+- Der Verkehr der hier eingetragenen Apps geht **am VPN vorbei** direkt ins Internet – für alle
+  Verbindungen und auch während der Sperre bei Ausfall.
+- **Android Auto:** Kabelloses Android Auto bricht bei aktivem VPN mit „Kommunikationsfehler 21“ ab.
+  Schalter „Android Auto“ einschalten – dann funktioniert es im Auto, und das VPN bleibt für alles andere an.
+- **App hinzufügen** öffnet eine durchsuchbare Liste der installierten Apps.
+- Änderungen gelten sofort; eine laufende Verbindung wird dafür kurz neu aufgebaut.
+- Eine Konfiguration mit „IncludedApplications“ (nur bestimmte Apps durchs VPN) bleibt unverändert –
+  beides zusammen erlaubt WireGuard nicht.
 
 ## Updates (Menü „System → Updates“)
 - **Automatisch nach Updates suchen** (standardmäßig aus): Die App fragt einmal täglich bei GitHub

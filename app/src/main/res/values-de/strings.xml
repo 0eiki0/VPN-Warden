@@ -223,4 +223,20 @@
     <string name="ch_update">App-Updates</string>
     <string name="n_update_title">VPN Warden %1$s ist verfügbar</string>
     <string name="n_update_text">Antippen, um die Download-Seite zu öffnen.</string>
+    <!-- App-Ausnahmen -->
+    <string name="exclusions">App-Ausnahmen</string>
+    <string name="exclusions_info">Der Verkehr dieser Apps geht am VPN vorbei direkt ins Internet – auch während die Sperre bei Ausfall alles andere blockiert. Gilt für alle Verbindungen.</string>
+    <string name="features">Funktionen</string>
+    <string name="android_auto">Android Auto</string>
+    <string name="android_auto_sub">Kabelloses Android Auto funktioniert nicht über ein VPN („Kommunikationsfehler 21“)</string>
+    <string name="not_installed">Nicht installiert</string>
+    <string name="not_installed_ignored">Nicht installiert – wird ignoriert</string>
+    <string name="apps">Apps</string>
+    <string name="no_apps_excluded">Keine Apps ausgenommen</string>
+    <string name="add_app">App hinzufügen</string>
+    <string name="search">Suchen</string>
+    <string name="none">Keine</string>
+    <string name="n_apps">%1$d Apps</string>
+    <string name="exclusions_tip">Nimm nur Apps aus, die mit VPN nicht funktionieren – z. B. manche Banking- oder Streaming-Apps. Änderungen gelten sofort; eine laufende Verbindung wird dafür kurz neu aufgebaut.</string>
+    <string name="r_exclusions_changed">App-Ausnahmen geändert</string>
 </resources>

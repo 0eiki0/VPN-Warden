@@ -54,22 +54,71 @@ object TunnelManager {
         }
     }
 
-    /** Konfiguration des Sperr-Tunnels: kein Server -> alle Pakete werden verworfen. */
-    private val blockConfig: Config by lazy {
-        val iface = KeyPair()
-        val peer = KeyPair()
-        parseConfig(
+    private val blockKeys by lazy { KeyPair() to KeyPair() }
+
+    /**
+     * Konfiguration des Sperr-Tunnels: kein Server -> alle Pakete werden verworfen.
+     * Ausgenommen sind diese App selbst und die App-Ausnahmen des Nutzers.
+     */
+    private fun blockConfig(): Config {
+        val (iface, peer) = blockKeys
+        val excluded = (listOf(appContext.packageName) + exclusions()).distinct().joinToString(", ")
+        return parseConfig(
             """
             [Interface]
             PrivateKey = ${iface.privateKey.toBase64()}
             Address = 10.255.255.254/32, fd00:dead:beef::1/128
-            ExcludedApplications = ${appContext.packageName}
+            ExcludedApplications = $excluded
 
             [Peer]
             PublicKey = ${peer.publicKey.toBase64()}
             AllowedIPs = 0.0.0.0/0, ::/0
             """.trimIndent()
         )
+    }
+
+    /** Die gerade im Tunnel angewendeten App-Ausnahmen. */
+    private var appliedExclusions: Set<String> = emptySet()
+
+    /**
+     * App-Ausnahmen des Nutzers, nur installierte Apps: Android lehnt den ganzen Tunnel ab,
+     * wenn eine ausgenommene App nicht installiert ist.
+     */
+    private fun exclusions(): Set<String> = Prefs(appContext).excludedApps.filter { pkg ->
+        pkg != appContext.packageName && try {
+            appContext.packageManager.getApplicationInfo(pkg, 0); true
+        } catch (_: Exception) { false }
+    }.toSortedSet()
+
+    /**
+     * Fügt die App-Ausnahmen in den [Interface]-Abschnitt ein. Nutzt die Konfiguration selbst
+     * „IncludedApplications“ (nur bestimmte Apps durchs VPN), bleibt sie unverändert –
+     * beides zusammen erlaubt WireGuard nicht.
+     */
+    internal fun withExclusions(cfg: Config, text: String, excl: Set<String>): Config {
+        if (excl.isEmpty() || cfg.`interface`.includedApplications.isNotEmpty()) return cfg
+        val lines = text.lines().toMutableList()
+        val i = lines.indexOfFirst { it.trim().equals("[Interface]", ignoreCase = true) }
+        if (i < 0) return cfg
+        lines.add(i + 1, "ExcludedApplications = " + excl.joinToString(", "))
+        return parseConfig(lines.joinToString("\n"))
+    }
+
+    /** App-Ausnahmen geändert: laufenden Tunnel bzw. Sperre neu aufbauen. */
+    fun applyExclusions(reason: String) {
+        val active = _active.value
+        when {
+            active != null -> up(active.id, reason)
+            _blocking.value -> executor.execute {
+                busy = true
+                try {
+                    if (backend.getState(tunnel) == Tunnel.State.UP) backend.setState(tunnel, Tunnel.State.UP, blockConfig())
+                } catch (e: Exception) {
+                    fail(str(R.string.err_block, e.message ?: e.javaClass.simpleName))
+                    syncAfterError()
+                } finally { busy = false }
+            }
+        }
     }
 
     fun init(ctx: Context) {
@@ -100,10 +149,11 @@ object TunnelManager {
                 fail(str(R.string.err_vpn_perm))
                 Notifications.showPermissionNeeded(appContext); return@execute
             }
-            val cfg = parseConfig(profile.config)
+            val excl = exclusions()
+            val cfg = withExclusions(parseConfig(profile.config), profile.config, excl)
             val realUp = _active.value != null && backend.getState(tunnel) == Tunnel.State.UP
-            // Gleiche Verbindung mit gleicher Konfiguration läuft schon -> nichts tun
-            if (realUp && _active.value == profile) return@execute
+            // Gleiche Verbindung mit gleicher Konfiguration und gleichen Ausnahmen läuft schon -> nichts tun
+            if (realUp && _active.value == profile && appliedExclusions == excl) return@execute
 
             // Server-Adresse VOR dem Umschalten auflösen. Klappt das nicht, bleibt der
             // bisherige Tunnel (bzw. die Sperre) bestehen und es entsteht keine Lücke.
@@ -121,6 +171,7 @@ object TunnelManager {
                 }
             )
             backend.setState(tunnel, Tunnel.State.UP, cfg)
+            appliedExclusions = excl
             _blocking.value = false
             _active.value = profile
             _state.value = Tunnel.State.UP
@@ -148,7 +199,7 @@ object TunnelManager {
             return
         }
         try {
-            backend.setState(tunnel, Tunnel.State.UP, blockConfig)
+            backend.setState(tunnel, Tunnel.State.UP, blockConfig())
             _active.value = null
             _state.value = Tunnel.State.DOWN
             _blocking.value = true

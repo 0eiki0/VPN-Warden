@@ -224,4 +224,20 @@
     <string name="ch_update">App updates</string>
     <string name="n_update_title">VPN Warden %1$s is available</string>
     <string name="n_update_text">Tap to open the download page.</string>
+    <!-- App-Ausnahmen -->
+    <string name="exclusions">Excluded apps</string>
+    <string name="exclusions_info">The traffic of these apps bypasses the VPN and goes directly to the internet – also while the kill switch blocks everything else. Applies to all connections.</string>
+    <string name="features">Features</string>
+    <string name="android_auto">Android Auto</string>
+    <string name="android_auto_sub">Wireless Android Auto does not work through a VPN (“Communication error 21”)</string>
+    <string name="not_installed">Not installed</string>
+    <string name="not_installed_ignored">Not installed – ignored</string>
+    <string name="apps">Apps</string>
+    <string name="no_apps_excluded">No apps excluded</string>
+    <string name="add_app">Add app</string>
+    <string name="search">Search</string>
+    <string name="none">None</string>
+    <string name="n_apps">%1$d apps</string>
+    <string name="exclusions_tip">Only exclude apps that do not work with a VPN – e.g. some banking or streaming apps. Changes take effect immediately; a running connection is briefly re-established.</string>
+    <string name="r_exclusions_changed">excluded apps changed</string>
 </resources>

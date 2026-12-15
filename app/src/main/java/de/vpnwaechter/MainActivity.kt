@@ -27,6 +27,7 @@ enum class Screen(private val titleRes: Int) {
     PROFILES(R.string.connections),
     PROFILE(R.string.connection),
     RULES(R.string.automation),
+    EXCLUSIONS(R.string.exclusions),
     TRUSTED(R.string.trusted_wifis),
     UNTRUSTED(R.string.untrusted_wifis),
     PERSIST(R.string.persist),
@@ -104,6 +105,7 @@ fun AppRoot(state: AppState) {
                     Screen.PROFILES -> ProfilesScreen(state, open)
                     Screen.PROFILE -> ProfileScreen(state, r.arg, back)
                     Screen.RULES -> RulesScreen(state, open)
+                    Screen.EXCLUSIONS -> ExclusionsScreen(state)
                     Screen.TRUSTED -> SsidScreen(state, trusted = true)
                     Screen.UNTRUSTED -> SsidScreen(state, trusted = false)
                     Screen.PERSIST -> PersistScreen(state)

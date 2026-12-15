@@ -32,6 +32,7 @@ Die offizielle WireGuard-App verbindet – aber sie weiß nicht, *wo* du gerade 
 - 🏠 **Zuhause** im eigenen WLAN → VPN **aus**, volle Geschwindigkeit, Geräte im Heimnetz erreichbar
 - ☕ **Im fremden WLAN** (Café, Hotel, Zug, Flughafen) → VPN **an**, ganz automatisch
 - 📶 **Im Mobilfunk** → wie du willst: an, aus oder unverändert
+- 🚗 **Android Auto, Banking-Apps & Co.** → einzelne Apps vom VPN ausnehmen, alles andere bleibt geschützt
 - 🛑 **Fällt das VPN aus** → das Internet wird **gesperrt**, bis der Tunnel wieder steht (Kill-Switch)
 - 🔁 **Läuft dauerhaft** → übersteht Neustarts, App-Updates und Androids Akku-Sparmodus
 - 🔔 **Update-Hinweis** (optional) → meldet sich, wenn auf GitHub eine neue Version bereitsteht
@@ -120,6 +121,21 @@ er deinen WLAN-Namen nachmacht.
 
 Die Regeln greifen bei jedem Netzwechsel. Schaltest du von Hand, gilt das bis zum nächsten Netzwechsel.
 
+### App-Ausnahmen – Android Auto & Co.
+
+<img src="docs/screenshots/de/excluded-apps.png" width="260" align="right" alt="App-Ausnahmen">
+
+Manche Apps verweigern über ein VPN ihren Dienst. **Kabelloses Android Auto** bricht zum Beispiel mit
+*„Kommunikationsfehler 21“* ab. Statt das ganze VPN abzuschalten, kannst du **einzelne Apps ausnehmen**:
+Ihr Verkehr geht direkt ins Internet, alles andere bleibt geschützt.
+
+- **Android Auto** hat einen eigenen Schalter – einmal antippen, und es läuft im Auto, während das VPN an bleibt
+- **Beliebige Apps hinzufügen** aus einer durchsuchbaren Liste deiner installierten Apps (z. B. eine Banking-App)
+- Gilt für **alle Verbindungen** und auch, während die **Sperre bei Ausfall** alles andere blockiert
+- Änderungen gelten sofort
+
+<br clear="right">
+
 ### Dauerhaft aktiv
 
 <p>
@@ -206,6 +222,9 @@ Ja. Gleiches Format wie die offizielle WireGuard-App – QR-Code scannen oder `.
 **Warum will die App meinen Standort?**
 Seit Android 8.1 können Apps den WLAN-Namen nur mit Standortberechtigung lesen. VPN Warden liest
 ausschließlich den WLAN-Namen – der Standort wird nie gespeichert oder gesendet.
+
+**Android Auto meldet „Kommunikationsfehler 21“ – was tun?**
+*App-Ausnahmen* öffnen und **Android Auto** einschalten. Für alles andere bleibt das VPN an.
 
 **Kann ich zwei VPNs gleichzeitig nutzen?**
 Nein, Android erlaubt nur ein VPN gleichzeitig. Verlangt eine Regel eine andere Verbindung als die

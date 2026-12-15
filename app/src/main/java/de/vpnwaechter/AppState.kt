@@ -116,6 +116,11 @@ class AppState(private val ctx: Context) {
         else { MonitorService.start(ctx, MonitorService.ACTION_STOP); Watchdog.cancel(ctx) }
     })
 
+    // ---------------- App-Ausnahmen ----------------
+    var excludedApps by stored(prefs.excludedApps, { prefs.excludedApps = it }, {
+        TunnelManager.applyExclusions(str(R.string.r_exclusions_changed))
+    })
+
     // ---------------- Updates ----------------
     var updateCheck by stored(prefs.updateCheck, { prefs.updateCheck = it }, {
         if (prefs.updateCheck) Updater.schedule(ctx) else Updater.cancel(ctx)

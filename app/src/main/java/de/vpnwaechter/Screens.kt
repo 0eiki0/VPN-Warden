@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -182,6 +183,9 @@ fun HomeScreen(state: AppState, open: Open) {
                 if (state.rulesEnabled)
                     str(R.string.rules_summary, state.describe(state.unknownTarget), state.describe(state.mobileTarget))
                 else str(R.string.off)) { open(Screen.RULES, null) }
+            GroupDivider()
+            MenuRow(Icons.AutoMirrored.Filled.ExitToApp, str(R.string.exclusions),
+                remember(state.excludedApps) { exclusionsSummary(ctx, state.excludedApps) }) { open(Screen.EXCLUSIONS, null) }
             GroupDivider()
             MenuRow(Icons.Filled.Settings, str(R.string.persist),
                 listOfNotNull(

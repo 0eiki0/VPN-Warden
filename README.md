@@ -32,6 +32,7 @@ The official WireGuard app connects – but it doesn't know *where* you are. VPN
 - 🏠 **At home** on your own Wi-Fi → VPN **off**, full speed, local devices reachable
 - ☕ **On public Wi-Fi** (café, hotel, train, airport) → VPN **on**, automatically
 - 📶 **On mobile data** → your choice: on, off or unchanged
+- 🚗 **Android Auto, banking apps & co.** → exclude single apps from the VPN, everything else stays protected
 - 🛑 **If the VPN drops** → internet is **blocked** until the tunnel is back (kill switch)
 - 🔁 **Always running** → survives reboots, app updates and Android's battery saver
 - 🔔 **Update notification** (optional) → tells you when a new version is on GitHub
@@ -118,6 +119,21 @@ off by imitating your network name.
 
 The rules apply on every network change. If you switch manually, that applies until the next network change.
 
+### Excluded apps – Android Auto & co.
+
+<img src="docs/screenshots/en/excluded-apps.png" width="260" align="right" alt="Excluded apps">
+
+Some apps refuse to work through a VPN. **Wireless Android Auto**, for example, stops with
+*"Communication error 21"*. Instead of switching the whole VPN off, you can **exclude single apps**:
+their traffic goes directly to the internet, everything else stays protected.
+
+- **Android Auto** has its own switch – one tap and it works in the car while the VPN stays on
+- **Add any app** from a searchable list of your installed apps (e.g. a banking app)
+- Applies to **all connections** and also while the **kill switch** blocks everything else
+- Changes take effect immediately
+
+<br clear="right">
+
 ### Always running
 
 <p>
@@ -199,6 +215,9 @@ Yes. Same format as the official WireGuard app – scan the QR code or import th
 **Why does the app want my location?**
 Since Android 8.1, apps can only read the Wi-Fi name with location permission. VPN Warden only reads the
 Wi-Fi name – it never stores or sends your location.
+
+**Android Auto shows "Communication error 21" – what can I do?**
+Open *Excluded apps* and turn on **Android Auto**. The VPN stays on for everything else.
 
 **Can I run two VPNs at the same time?**
 No, Android only allows one VPN at a time. If a rule needs a different connection than the one
