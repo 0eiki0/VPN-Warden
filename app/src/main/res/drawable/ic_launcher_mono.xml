@@ -1,0 +1,13 @@
+<!-- Einfarbige Variante für Android-Designsymbole (nur die Form zählt) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.6"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M54,28 L76,36 V53 C76,67 66.5,78.5 54,83 C41.5,78.5 32,67 32,53 V36 Z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round"
+        android:pathData="M44.5,57.5 A13.4,13.4 0 0 1 63.5,57.5" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round"
+        android:pathData="M38.5,51.5 A21.9,21.9 0 0 1 69.5,51.5" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M54,66 m-4,0 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0" />
+</vector>

@@ -1,0 +1,275 @@
+package de.vpnwaechter
+
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
+import android.net.wifi.WifiInfo
+import android.os.IBinder
+import com.wireguard.android.backend.Tunnel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Dauerhaft laufender Vordergrund-Dienst:
+ *  - beobachtet WLAN/Mobilfunk und wendet die Regeln an
+ *  - hält das VPN am Leben (Neuverbindung bei Abbruch)
+ *  - zeigt die Status-Benachrichtigung
+ */
+class MonitorService : Service() {
+
+    companion object {
+        const val ACTION_REEVALUATE = "de.vpnwaechter.REEVALUATE"
+        const val ACTION_CONNECT = "de.vpnwaechter.CONNECT"
+        const val ACTION_DISCONNECT = "de.vpnwaechter.DISCONNECT"
+        const val ACTION_TOGGLE = "de.vpnwaechter.TOGGLE"
+        const val ACTION_ALWAYS_ON = "de.vpnwaechter.ALWAYS_ON"
+        const val ACTION_STOP = "de.vpnwaechter.STOP"
+        const val EXTRA_PROFILE = "profile"
+
+        private val _net = MutableStateFlow<NetState>(NetState.None)
+        val net: StateFlow<NetState> = _net
+
+        private val _running = MutableStateFlow(false)
+        val running: StateFlow<Boolean> = _running
+
+        fun start(ctx: Context, action: String? = null, profileId: String? = null) {
+            val i = Intent(ctx, MonitorService::class.java).setAction(action)
+            if (profileId != null) i.putExtra(EXTRA_PROFILE, profileId)
+            try {
+                ctx.startForegroundService(i)
+            } catch (e: Exception) {
+                EventLog.add("Dienst konnte nicht gestartet werden: ${e.javaClass.simpleName}")
+                // Fallback: direkt schalten, falls möglich
+                when (action) {
+                    ACTION_CONNECT, ACTION_ALWAYS_ON -> TunnelManager.up(profileId, "manuell")
+                    ACTION_DISCONNECT -> TunnelManager.down("manuell")
+                    ACTION_TOGGLE ->
+                        if (TunnelManager.state.value == Tunnel.State.UP || TunnelManager.blocking.value) {
+                            Prefs(ctx).desiredOn = false; TunnelManager.down("manuell")
+                        } else TunnelManager.up(null, "manuell")
+                }
+            }
+        }
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private lateinit var prefs: Prefs
+    private lateinit var cm: ConnectivityManager
+    private val networks = ConcurrentHashMap<Network, NetworkCapabilities>()
+    private var lastEvaluatedKey: String? = null
+    private var evalJob: Job? = null
+    private var retryJob: Job? = null
+    private var retryCount = 0
+    private var started = false
+    private var suppressRulesOnce = false
+
+    private val callback = object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
+        override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+            networks[network] = caps
+            scheduleEvaluate(false)
+        }
+        override fun onLost(network: Network) {
+            networks.remove(network)
+            scheduleEvaluate(false)
+        }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        prefs = Prefs(this)
+        cm = getSystemService(ConnectivityManager::class.java)
+        goForeground()
+        _running.value = true
+
+        // Standard-NetworkRequest enthält NOT_VPN -> wir sehen nur die echten Netze
+        val req = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        cm.registerNetworkCallback(req, callback)
+
+        scope.launch {
+            combine(TunnelManager.state, TunnelManager.active, TunnelManager.blocking, _net) { s, _, _, _ -> s }
+                .collect { s ->
+                    updateNotification()
+                    VpnTileService.requestUpdate(this@MonitorService)
+                    if (s == Tunnel.State.UP) { retryCount = 0; retryJob?.cancel() }
+                    else { maybeBlock(); maybeReconnect() }
+                }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        goForeground()
+        if (!started) {
+            started = true
+            // Beim (Neu-)Start: gewünschten Zustand wiederherstellen
+            if (prefs.desiredOn && !prefs.rulesEnabled) TunnelManager.up(prefs.desiredProfileId, "Wiederherstellung nach Start")
+            // Bei manuellem Schalten die Regeln beim ersten Durchlauf nicht sofort anwenden
+            suppressRulesOnce = intent?.action in listOf(ACTION_CONNECT, ACTION_DISCONNECT, ACTION_TOGGLE)
+            scheduleEvaluate(true)
+        }
+        when (intent?.action) {
+            ACTION_CONNECT -> connect(intent.getStringExtra(EXTRA_PROFILE), "manuell")
+            ACTION_DISCONNECT -> { prefs.desiredOn = false; TunnelManager.down("manuell") }
+            ACTION_TOGGLE -> {
+                if (TunnelManager.state.value == Tunnel.State.UP || TunnelManager.blocking.value) {
+                    prefs.desiredOn = false; TunnelManager.down("manuell (Schnelleinstellung)")
+                } else connect(null, "manuell (Schnelleinstellung)")
+            }
+            ACTION_ALWAYS_ON -> {
+                // Android-"Durchgehend aktives VPN": einschalten, außer eine Regel sagt AUS
+                val d = Rules.decide(prefs, _net.value)
+                when {
+                    prefs.rulesEnabled && d.target == Target.Off -> EventLog.add("Always-on ignoriert: ${d.reason}")
+                    prefs.rulesEnabled && d.target is Target.Connect ->
+                        connect((d.target as Target.Connect).profileId, "Durchgehend aktives VPN")
+                    else -> connect(if (prefs.desiredOn) prefs.desiredProfileId else null, "Durchgehend aktives VPN")
+                }
+            }
+            ACTION_REEVALUATE -> scheduleEvaluate(true)
+            ACTION_STOP -> {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        _running.value = false
+        try { cm.unregisterNetworkCallback(callback) } catch (_: Exception) { }
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    /** Wird aufgerufen, wenn die App aus "Zuletzt verwendet" weggewischt wird. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (prefs.serviceEnabled) Watchdog.kickSoon(this)
+    }
+
+    private fun connect(profileId: String?, reason: String) {
+        prefs.desiredOn = true
+        prefs.desiredProfileId = profileId
+        TunnelManager.up(profileId, reason)
+    }
+
+    private fun goForeground() {
+        val n = Notifications.status(this, TunnelManager.active.value?.name, TunnelManager.blocking.value, _net.value, prefs.rulesEnabled)
+        startForeground(Notifications.ID_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+    }
+
+    private fun updateNotification() {
+        val n = Notifications.status(this, TunnelManager.active.value?.name, TunnelManager.blocking.value, _net.value, prefs.rulesEnabled)
+        try { getSystemService(NotificationManager::class.java).notify(Notifications.ID_STATUS, n) } catch (_: SecurityException) { }
+    }
+
+    /**
+     * Ermittelt das Netz, über das Android den Verkehr tatsächlich schickt.
+     * Ein WLAN ohne funktionierendes Internet (nicht "validiert") nutzt Android nicht, wenn
+     * Mobilfunk verfügbar ist – dann gilt die Mobilfunk-Regel, sonst bliebe der Mobilfunk-
+     * Verkehr evtl. ungeschützt, weil das (vertrauenswürdige) WLAN noch verbunden ist.
+     */
+    private fun currentNetState(): NetState {
+        val all = networks.values.toList()
+        val wifis = all.filter { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) }
+        val hasCell = all.any { it.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) }
+        val wifi = wifis.firstOrNull { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
+            ?: wifis.firstOrNull()?.takeIf { !hasCell }
+        if (wifi != null) {
+            val info = wifi.transportInfo as? WifiInfo
+            val ssid = info?.ssid?.removePrefix("\"")?.removeSuffix("\"")
+                ?.takeIf { it.isNotBlank() && it != WifiManagerUnknownSsid }
+            return NetState.Wifi(ssid, isSecure(info))
+        }
+        if (hasCell) return NetState.Mobile
+        if (all.isNotEmpty()) return NetState.Other
+        return NetState.None
+    }
+
+    /** Mit Passwort geschützt? Offen, OWE ("Enhanced Open") und unbekannt zählen als unsicher. */
+    private fun isSecure(info: WifiInfo?): Boolean = when (info?.currentSecurityType ?: WifiInfo.SECURITY_TYPE_UNKNOWN) {
+        WifiInfo.SECURITY_TYPE_OPEN, WifiInfo.SECURITY_TYPE_OWE, WifiInfo.SECURITY_TYPE_UNKNOWN -> false
+        else -> true
+    }
+
+    /** Netzwechsel kurz "entprellen", damit nicht bei jedem Zwischenschritt geschaltet wird. */
+    private fun scheduleEvaluate(force: Boolean) {
+        evalJob?.cancel()
+        evalJob = scope.launch {
+            delay(if (force) 300 else 2000)
+            evaluate(force)
+        }
+    }
+
+    private fun evaluate(force: Boolean) {
+        val state = currentNetState()
+        _net.value = state
+        val key = state.toString()
+        val changed = key != lastEvaluatedKey
+        lastEvaluatedKey = key
+        if (changed) EventLog.add("Netz: ${state.describe()}")
+
+        val suppress = suppressRulesOnce
+        suppressRulesOnce = false
+        if (prefs.rulesEnabled && (changed || force) && !suppress) {
+            val d = Rules.decide(prefs, state)
+            when (val t = d.target) {
+                is Target.Connect -> connect(t.profileId, d.reason)
+                Target.Off -> { prefs.desiredOn = false; TunnelManager.down(d.reason) }
+                Target.Keep -> { maybeBlock(); maybeReconnect() }
+            }
+        } else {
+            maybeBlock(); maybeReconnect()
+        }
+        updateNotification()
+    }
+
+    /** "Immer aktiv halten": wenn das VPN an sein soll, aber aus ist -> neu verbinden (mit Backoff). */
+    private fun maybeReconnect() {
+        if (!shouldReconnect()) return
+        if (retryJob?.isActive == true) return
+        retryJob = scope.launch {
+            while (shouldReconnect()) {
+                delay(listOf(2_000L, 5_000L, 15_000L, 30_000L, 60_000L)[retryCount.coerceAtMost(4)])
+                // Läuft gerade ein Verbindungsaufbau (kann bis ~10 s dauern), dessen Ende abwarten
+                while (TunnelManager.busy) delay(1_000)
+                if (!shouldReconnect()) break
+                retryCount++
+                TunnelManager.up(prefs.desiredProfileId, "automatische Neuverbindung")
+                delay(1_000)
+                while (TunnelManager.busy) delay(1_000)
+            }
+        }
+    }
+
+    /** Kill-Switch: VPN sollte an sein, ist es aber nicht -> Internet sperren. */
+    private fun maybeBlock() {
+        if (prefs.killSwitch && prefs.desiredOn && TunnelManager.state.value != Tunnel.State.UP &&
+            !TunnelManager.blocking.value && !TunnelManager.busy
+        ) TunnelManager.block("VPN sollte aktiv sein, steht aber nicht")
+    }
+
+    // Mit Kill-Switch wird immer weiter versucht (sonst bliebe das Internet dauerhaft gesperrt)
+    private fun shouldReconnect() = (prefs.keepAlive || prefs.killSwitch) && prefs.desiredOn &&
+        TunnelManager.state.value != Tunnel.State.UP && _net.value != NetState.None
+}
+
+private const val WifiManagerUnknownSsid = "<unknown ssid>"

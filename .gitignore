@@ -1,0 +1,17 @@
+# Build
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+
+# Local settings
+local.properties
+.idea/
+*.iml
+
+# Signing key – NEVER commit! (stored in GitHub Secrets)
+keystore/
+*.jks
+*.keystore
+keystore.properties

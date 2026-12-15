@@ -1,0 +1,55 @@
+# VPN Warden – Anleitung (Deutsch)
+
+## Installation
+1. Die neueste `VPN-Warden-x.y.z.apk` unter **Releases** auf GitHub herunterladen (direkt am Handy).
+2. Antippen → „Aus dieser Quelle installieren erlauben“ → Installieren.
+   (Play Protect kann warnen, weil die App nicht aus dem Play Store kommt → „Trotzdem installieren“.)
+
+## Einrichtung (einmalig)
+1. App öffnen → **Verbindungen** → *QR-Code scannen*, *.conf-Datei importieren*
+   oder *Text einfügen* (dieselben Daten wie für die offizielle WireGuard-App), Namen vergeben.
+   Beliebig viele Verbindungen möglich (z. B. „Zuhause“, „Büro“).
+   Der QR-Scanner kommt von den Google-Play-Diensten; beim ersten Mal wird er evtl. kurz nachgeladen.
+2. Den großen runden Knopf antippen → VPN-Anfrage von Android bestätigen.
+3. Unter **System → Berechtigungen** alles auf ✅ bringen:
+   - Benachrichtigungen
+   - Standort „Genau“ und danach „Immer zulassen“ (nur so darf Android der App den WLAN-Namen verraten)
+   - Standortdienst eingeschaltet
+4. Unter **Dauerbetrieb**: „Akku-Optimierung“ antippen → „Zulassen“.
+5. Optional, aber empfohlen: **Dauerbetrieb → Durchgehend aktives VPN** → Zahnrad bei „VPN Warden“ →
+   **Durchgehend aktives VPN** einschalten.
+   „Verbindungen ohne VPN blockieren“ NUR einschalten, wenn du keine Regel „VPN aus“ benutzt –
+   sonst hast du z. B. im Heim-WLAN gar kein Internet.
+
+## Menü-Aufbau
+- **Startseite:** großer Ein/Aus-Knopf, Auswahl der Verbindung, aktuelles Netz, Status der Automatik
+- **Einstellungen:** Verbindungen (Liste → Details je Verbindung) · Automatik (mit Untermenüs für WLAN-Listen) · Dauerbetrieb
+- **System:** Berechtigungen · Protokoll
+
+## Regeln (Menü „Automatik“)
+- **Vertrauenswürdige WLANs → VPN AUS** (z. B. dein Heim-WLAN). Zählt nur, wenn das WLAN ein Passwort hat –
+  ein offenes WLAN gleichen Namens gilt immer als fremd. Hat ein WLAN kein Internet, gilt die Mobilfunk-Regel.
+- **Unsichere WLANs → VPN immer EIN** – pro WLAN wählbar, welche Verbindung
+- **In fremden WLANs**: Ein (mit Verbindung X) / Aus / Unverändert
+- **Im Mobilfunknetz**: Ein (mit Verbindung X) / Aus / Unverändert
+
+Android erlaubt nur ein VPN gleichzeitig. Verlangt eine Regel eine andere Verbindung als die laufende,
+wechselt die App automatisch. „Ausgewählte Verbindung“ = die auf der Startseite gewählte.
+
+Ein WLAN kann nur in einer der beiden Listen stehen. Die Regeln greifen bei jedem Netzwechsel. Manuelles Schalten gilt bis zum nächsten Netzwechsel.
+
+## Was „dauerhaft aktiv“ technisch bedeutet
+- Vordergrund-Dienst mit dauerhafter Benachrichtigung (wird von Android nicht beendet)
+- Start beim Hochfahren und nach App-Updates
+- Watchdog (alle 15 Min.) startet den Dienst neu, falls er doch beendet wurde
+- „VPN immer aktiv halten“: bei Abbruch automatische Neuverbindung (2 s … 60 s Abstand)
+- **Sperre bei Ausfall (Kill-Switch)** unter Dauerbetrieb → Schutz: Soll laut Regel oder von Hand ein VPN
+  aktiv sein, steht aber nicht (Server-Adresse nicht auflösbar, Abbruch, Wechsel), wird das gesamte
+  Internet (IPv4 + IPv6) gesperrt, bis die Verbindung wieder steht. Die Startseite wird dann rot
+  („Internet gesperrt“). Trennen von Hand oder eine Regel „VPN aus“ hebt die Sperre sofort auf.
+- Android-„Durchgehend aktives VPN“ wird unterstützt
+- Kachel für die Schnelleinstellungen (Bearbeiten → „VPN Warden“ hinziehen)
+
+**Nicht möglich:** Eine normale App kann sich nicht gegen Deinstallation oder „Beenden erzwingen“
+schützen – das geht nur mit Geräteverwaltung (MDM/Device Owner). Nach „Beenden erzwingen“
+startet sie erst wieder, wenn du sie öffnest oder das Handy neu startest.
