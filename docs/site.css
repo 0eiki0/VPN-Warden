@@ -1,0 +1,107 @@
+/* VPN Warden – Projektseite. Keine externen Schriften, Skripte oder Tracker. */
+:root {
+  --bg: #f6f8f9; --fg: #14202b; --muted: #4c5b67; --card: #ffffff; --line: #dfe6ea;
+  --brand: #0f6f7f; --brand2: #0c3458; --accent: #2a4a8a; --onbrand: #ffffff;
+  --radius: 18px; --shadow: 0 10px 30px rgba(12, 52, 88, .12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1418; --fg: #e6edf1; --muted: #a3b2bc; --card: #172128; --line: #26333c;
+    --brand: #3fb2c4; --accent: #9fb8f2; --onbrand: #04222a; --shadow: 0 10px 30px rgba(0, 0, 0, .4);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+}
+a { color: var(--brand); }
+img { max-width: 100%; height: auto; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -.01em; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 0 0 .6em; }
+section.wrap { padding: 64px 20px 8px; }
+
+/* Kopfzeile */
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); text-decoration: none; }
+.brand img { border-radius: 8px; }
+nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: .95rem; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover { color: var(--fg); }
+nav .lang { color: var(--brand); font-weight: 600; }
+@media (max-width: 700px) { nav a:not(.lang) { display: none; } }
+
+/* Einstieg */
+.hero { background: linear-gradient(160deg, #0f6f7f, #0c3458); color: #fff; padding: 56px 0 40px; overflow: hidden; }
+.hgrid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); margin: 0 0 .4em; }
+.lead { font-size: 1.2rem; color: #d7ecf0; max-width: 36em; }
+.btns { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 20px; }
+.btn { display: inline-block; padding: 13px 22px; border-radius: 999px; font-weight: 600; text-decoration: none;
+  border: 2px solid currentColor; color: inherit; }
+.btn.primary { background: #fff; color: #0c3458; border-color: #fff; }
+.btn:hover { transform: translateY(-1px); }
+.facts { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; color: #cfe6eb; font-size: .95rem; }
+.facts li::before { content: "✓ "; color: #8fe3c9; font-weight: 700; }
+.phones { position: relative; min-height: 520px; }
+.phone { position: absolute; width: 62%; border-radius: 28px; border: 8px solid #10161b; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.phones .phone:first-child { left: 0; top: 0; z-index: 2; }
+.phones .back { right: 0; top: 50px; z-index: 1; opacity: .95; }
+@media (max-width: 860px) {
+  .hgrid { grid-template-columns: 1fr; }
+  .phones { min-height: 0; display: flex; justify-content: center; gap: 12px; }
+  .phone { position: static; width: 46%; max-width: 260px; }
+  .phones .back { margin-top: 40px; }
+}
+
+/* Vorteile */
+.intro { color: var(--muted); max-width: 52em; }
+.cards { list-style: none; padding: 0; margin: 28px 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+.card h3 { margin: .4em 0 .2em; font-size: 1.1rem; }
+.card p { margin: 0; color: var(--muted); font-size: .97rem; }
+.emo { font-size: 1.7rem; }
+
+/* Funktionen mit Screenshots */
+.feat { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: 48px 0;
+  border-top: 1px solid var(--line); }
+.feat.rev .ftext { order: 2; }
+.feat h3 { font-size: 1.5rem; margin: 0 0 .5em; }
+.feat p { color: var(--muted); }
+.fshots { display: flex; gap: 14px; justify-content: center; }
+.shot { border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--card); }
+.fshots .shot { width: 100%; max-width: 270px; }
+.fshots.n2 .shot { max-width: 46%; }
+@media (max-width: 760px) {
+  .feat { grid-template-columns: 1fr; gap: 20px; padding: 36px 0; }
+  .feat.rev .ftext { order: 0; }
+}
+
+/* Einrichtung */
+.band { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 48px; padding: 56px 0; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; max-width: 52em; }
+.steps li { counter-increment: s; position: relative; padding-left: 52px; min-height: 36px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--brand); color: var(--onbrand); display: grid; place-items: center; font-weight: 700; }
+
+/* Tabelle, FAQ, Fingerabdruck */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { background: color-mix(in srgb, var(--brand) 12%, var(--card)); }
+tbody th { font-weight: 600; width: 36%; }
+tr:last-child th, tr:last-child td { border-bottom: 0; }
+.faq details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 18px; margin-bottom: 10px; }
+.faq summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.faq details p { margin-top: 0; color: var(--muted); }
+pre { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-size: .85rem; }
+
+/* Abschluss */
+.cta { text-align: center; padding: 72px 0; margin-top: 56px; background: linear-gradient(160deg, #0f6f7f, #0c3458); color: #fff; }
+.cta p { color: #d7ecf0; margin-bottom: 26px; }
+footer { padding: 32px 0 48px; color: var(--muted); font-size: .92rem; }
+footer .small { font-size: .82rem; }

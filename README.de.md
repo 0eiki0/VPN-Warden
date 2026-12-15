@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Deutsch</b>
+  <a href="README.md">English</a> · <a href="https://0eiki0.github.io/VPN-Warden/de/">Webseite</a> · <b>Deutsch</b>
 </p>
 
 <p align="center">
