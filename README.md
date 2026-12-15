@@ -64,14 +64,13 @@ To sign locally, place `keystore/release.jks` and `keystore/keystore.properties`
 ## Releases (maintainers)
 
 Releases are built and published automatically by GitHub Actions
-([`.github/workflows/release.yml`](.github/workflows/release.yml)):
+([`.github/workflows/release.yml`](.github/workflows/release.yml)). Start a release either way:
 
-```bash
-git tag v1.7.0
-git push origin v1.7.0
-```
+- **On GitHub:** *Actions → Release → Run workflow*, enter the version (e.g. `1.7.0`).
+  The workflow creates the tag `v1.7.0` itself.
+- **With git:** `git tag v1.7.0 && git push origin v1.7.0`
 
-The workflow derives the version from the tag, signs the APK with the key stored in the
+The workflow derives the version from the tag (versionCode = major·10000 + minor·100 + patch), signs the APK with the key stored in the
 repository secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`),
 checks the certificate fingerprint and attaches the APK to a new release.
 

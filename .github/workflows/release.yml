@@ -1,5 +1,8 @@
 # Builds the signed APK and publishes it as a GitHub release.
-# Trigger: push a version tag, e.g.  git tag v1.7.0 && git push origin v1.7.0
+# Start it either way:
+#   - on GitHub: Actions → Release → "Run workflow", enter the version (e.g. 1.7.0)
+#     – the workflow creates the tag v1.7.0 itself
+#   - or push a version tag:  git tag v1.7.0 && git push origin v1.7.0
 #
 # Required repository secrets (Settings → Secrets and variables → Actions):
 #   KEYSTORE_BASE64    the signing keystore (release.jks), base64-encoded
@@ -11,6 +14,11 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number, e.g. 1.7.0 (creates the tag v1.7.0)"
+        required: true
 
 permissions:
   contents: write # create the release
@@ -35,15 +43,32 @@ jobs:
         with:
           cache-read-only: true # never let a release job write the shared cache
 
-      - name: Version from tag
+      - name: Version from tag or input
         id: ver
+        env:
+          # passed via env (not inserted into the script) so the input cannot inject shell code
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            V="${INPUT_VERSION#v}"
+          else
+            V="${GITHUB_REF_NAME#v}"
+          fi
           if ! [[ "$V" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-            echo "::error::Tag must look like v1.2.3 (got $GITHUB_REF_NAME)"; exit 1
+            echo "::error::Version must look like 1.2.3 (got '$V')"; exit 1
+          fi
+          # Started by button: never overwrite an existing version
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && \
+             git ls-remote --exit-code --tags origin "refs/tags/v$V" >/dev/null; then
+            echo "::error::Version v$V already exists – choose a higher number"; exit 1
           fi
           # versionCode must grow with every release: 1.7.0 -> 10700
+          if (( BASH_REMATCH[2] > 99 || BASH_REMATCH[3] > 99 )); then
+            echo "::error::Minor and patch number must be 0-99"; exit 1
+          fi
           CODE=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          # Android refuses "updates" with a smaller versionCode (older builds used up to 7)
+          if (( CODE < 10000 )); then echo "::error::Version must be at least 1.0.0"; exit 1; fi
           echo "name=$V" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
 
@@ -67,6 +92,7 @@ jobs:
           } > keystore/keystore.properties
 
       - name: Build signed APK
+        # versionName/-Code come from the validated version above
         run: >
           ./gradlew assembleRelease --no-daemon
           -PversionName=${{ steps.ver.outputs.name }}
@@ -92,6 +118,8 @@ jobs:
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           name: VPN Warden ${{ steps.ver.outputs.name }}
+          tag_name: v${{ steps.ver.outputs.name }}
+          target_commitish: ${{ github.sha }}
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
