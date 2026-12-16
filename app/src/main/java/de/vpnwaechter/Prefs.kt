@@ -54,7 +54,7 @@ class Prefs(context: Context) {
                 }
             } else sp.edit(commit = true) { remove("config") }
         }
-        // Bis Version 1.8 unverschlüsselt gespeichert -> jetzt verschlüsseln
+        // Bis Version 1.12 unverschlüsselt gespeichert -> jetzt verschlüsseln
         sp.getString(KEY_PLAIN, null)?.let { plain ->
             if (sp.getString(KEY_ENC, null) == null) {
                 try {
@@ -219,7 +219,7 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putString("notifiedVersion", v) }
 
     companion object {
-        /** Verbindungen: verschlüsselt (ab 1.9) bzw. unverschlüsselt (bis 1.8, nur noch Übergang) */
+        /** Verbindungen: verschlüsselt (ab 1.13) bzw. unverschlüsselt (bis 1.12, nur noch Übergang) */
         private const val KEY_ENC = "profilesEnc"
         private const val KEY_PLAIN = "profiles"
 
