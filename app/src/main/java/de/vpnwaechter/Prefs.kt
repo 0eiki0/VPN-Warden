@@ -41,35 +41,69 @@ class Prefs(context: Context) {
 
     init { migrate() }
 
-    /** Version 1.x hatte nur eine Konfiguration -> als erste Verbindung übernehmen. */
     private fun migrate() = synchronized(Prefs::class.java) {
-        val old = sp.getString("config", null) ?: return
-        if (sp.getString("profiles", null) == null) {
-            val p = Profile(newId(), str(R.string.default_profile_name), old)
-            sp.edit(commit = true) {
-                putString("profiles", JSONArray().put(
-                    JSONObject().put("id", p.id).put("name", p.name).put("config", p.config)).toString())
-                putString("selected", p.id)
-                remove("config")
-            }
-        } else sp.edit(commit = true) { remove("config") }
+        if (migrated) return
+        // Version 1.x hatte nur eine Konfiguration -> als erste Verbindung übernehmen
+        sp.getString("config", null)?.let { old ->
+            if (sp.getString(KEY_PLAIN, null) == null && sp.getString(KEY_ENC, null) == null) {
+                val p = Profile(newId(), str(R.string.default_profile_name), old)
+                sp.edit(commit = true) {
+                    putString(KEY_PLAIN, encodeProfiles(listOf(p)))
+                    putString("selected", p.id)
+                    remove("config")
+                }
+            } else sp.edit(commit = true) { remove("config") }
+        }
+        // Bis Version 1.8 unverschlüsselt gespeichert -> jetzt verschlüsseln
+        sp.getString(KEY_PLAIN, null)?.let { plain ->
+            if (sp.getString(KEY_ENC, null) == null) {
+                try {
+                    val enc = ConfigCrypto.encrypt(plain)
+                    sp.edit(commit = true) { putString(KEY_ENC, enc); remove(KEY_PLAIN) }
+                    EventLog.add(str(R.string.log_profiles_encrypted))
+                } catch (e: Exception) {
+                    // Klappt nicht (defekter Keystore): unverschlüsselt weiterverwenden statt zu verlieren
+                    EventLog.add(str(R.string.log_encrypt_failed, e.javaClass.simpleName))
+                }
+            } else sp.edit(commit = true) { remove(KEY_PLAIN) }
+        }
+        migrated = true
     }
 
     // ---------------- Verbindungen ----------------
 
+    /**
+     * Alle Verbindungen. Verschlüsselt gespeichert (siehe [ConfigCrypto]); entschlüsselt wird nur,
+     * wenn sich die gespeicherten Daten geändert haben – sonst kommt die Liste aus dem Zwischenspeicher.
+     */
     var profiles: List<Profile>
         get() {
-            val s = sp.getString("profiles", null) ?: return emptyList()
-            val a = JSONArray(s)
-            return (0 until a.length()).map {
-                val o = a.getJSONObject(it)
-                Profile(o.getString("id"), o.getString("name"), o.getString("config"))
+            val enc = sp.getString(KEY_ENC, null)
+            val raw = enc ?: sp.getString(KEY_PLAIN, null) ?: return emptyList()
+            cache?.let { (k, v) -> if (k == raw) return v }
+            val list = try {
+                decodeProfiles(if (enc != null) ConfigCrypto.decrypt(enc) else raw)
+            } catch (e: Exception) {
+                // Nicht überschreiben: Die Daten bleiben erhalten, falls es nur ein vorübergehender Fehler ist
+                if (!decryptErrorLogged) {
+                    decryptErrorLogged = true
+                    EventLog.add(str(R.string.log_decrypt_failed, e.javaClass.simpleName))
+                }
+                return emptyList()
             }
+            cache = raw to list
+            return list
         }
         set(v) {
-            val a = JSONArray()
-            v.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name).put("config", it.config)) }
-            sp.edit { putString("profiles", a.toString()) }
+            val json = encodeProfiles(v)
+            val enc = try { ConfigCrypto.encrypt(json) } catch (e: Exception) {
+                EventLog.add(str(R.string.log_encrypt_failed, e.javaClass.simpleName)); null
+            }
+            sp.edit {
+                if (enc != null) { putString(KEY_ENC, enc); remove(KEY_PLAIN) }
+                else { putString(KEY_PLAIN, json); remove(KEY_ENC) }
+            }
+            cache = (enc ?: json) to v
         }
 
     /** Die auf der Startseite ausgewählte Verbindung (für manuelles Verbinden und Regeln „Ausgewählte“). */
@@ -185,6 +219,29 @@ class Prefs(context: Context) {
         set(v) = sp.edit { putString("notifiedVersion", v) }
 
     companion object {
+        /** Verbindungen: verschlüsselt (ab 1.9) bzw. unverschlüsselt (bis 1.8, nur noch Übergang) */
+        private const val KEY_ENC = "profilesEnc"
+        private const val KEY_PLAIN = "profiles"
+
+        @Volatile private var migrated = false
+        @Volatile private var decryptErrorLogged = false
+        /** gespeicherter Wert -> entschlüsselte Liste */
+        @Volatile private var cache: Pair<String, List<Profile>>? = null
+
+        internal fun encodeProfiles(v: List<Profile>): String {
+            val a = JSONArray()
+            v.forEach { a.put(JSONObject().put("id", it.id).put("name", it.name).put("config", it.config)) }
+            return a.toString()
+        }
+
+        internal fun decodeProfiles(s: String): List<Profile> {
+            val a = JSONArray(s)
+            return (0 until a.length()).map {
+                val o = a.getJSONObject(it)
+                Profile(o.getString("id"), o.getString("name"), o.getString("config"))
+            }
+        }
+
         const val THEME_SYSTEM = "system"
         const val THEME_LIGHT = "light"
         const val THEME_DARK = "dark"

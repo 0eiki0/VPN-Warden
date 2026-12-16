@@ -262,4 +262,7 @@
     <string name="err_apk_signature">The update is signed with a different key – not installed</string>
     <string name="log_update_installing">Installing update %1$s</string>
     <string name="log_update_failed">Update failed: %1$s</string>
+    <string name="log_profiles_encrypted">Saved connections are now encrypted</string>
+    <string name="log_encrypt_failed">Could not encrypt connections (%1$s) – saved unencrypted</string>
+    <string name="log_decrypt_failed">Could not decrypt saved connections (%1$s)</string>
 </resources>
