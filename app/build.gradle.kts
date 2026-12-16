@@ -71,4 +71,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     // QR-Scanner: ZXing, freie Software (Apache 2.0) – ohne Google-Play-Dienste
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    testImplementation("junit:junit:4.13.2")
+    // org.json ist in Android eingebaut, in Unit-Tests (JVM) aber nur ein leerer Platzhalter
+    testImplementation("org.json:json:20250517")
 }

@@ -23,22 +23,38 @@ sealed class NetState {
 object Rules {
     data class Decision(val target: Target, val reason: String)
 
-    fun decide(p: Prefs, s: NetState): Decision = when (s) {
-        is NetState.Wifi -> {
-            val untrusted = p.untrustedSsids
-            when {
-                s.ssid != null && s.ssid in p.trustedSsids && s.secure ->
-                    Decision(Target.Off, str(R.string.why_trusted, s.describe()))
-                s.ssid != null && s.ssid in p.trustedSsids ->
-                    Decision(p.unknownWifiTarget,
-                        str(R.string.why_trusted_open, s.describe()))
-                s.ssid != null && s.ssid in untrusted ->
-                    Decision(Target.Connect(untrusted[s.ssid]), str(R.string.why_untrusted, s.describe()))
-                else -> Decision(p.unknownWifiTarget, str(R.string.why_unknown, s.describe()))
-            }
+    /** Warum eine Regel greift (Text dazu: [reasonText]). */
+    enum class Why { TRUSTED, TRUSTED_OPEN, UNTRUSTED, UNKNOWN, MOBILE, OTHER, NONE }
+
+    fun decide(p: Prefs, s: NetState): Decision {
+        val (target, why) = decide(s, p.trustedSsids, p.untrustedSsids, p.unknownWifiTarget, p.mobileTarget)
+        return Decision(target, reasonText(why, s))
+    }
+
+    /** Die eigentliche Entscheidung – ohne Android, damit sie sich testen lässt. */
+    internal fun decide(
+        s: NetState, trusted: Set<String>, untrusted: Map<String, String?>,
+        unknownWifi: Target, mobile: Target,
+    ): Pair<Target, Why> = when (s) {
+        is NetState.Wifi -> when {
+            s.ssid != null && s.ssid in trusted && s.secure -> Target.Off to Why.TRUSTED
+            // Offenes WLAN mit vertrautem Namen: kann jeder nachmachen -> wie ein unbekanntes WLAN
+            s.ssid != null && s.ssid in trusted -> unknownWifi to Why.TRUSTED_OPEN
+            s.ssid != null && s.ssid in untrusted -> Target.Connect(untrusted[s.ssid]) to Why.UNTRUSTED
+            else -> unknownWifi to Why.UNKNOWN
         }
-        NetState.Mobile -> Decision(p.mobileTarget, str(R.string.why_mobile))
-        NetState.Other -> Decision(Target.Keep, str(R.string.why_other))
-        NetState.None -> Decision(Target.Keep, str(R.string.why_none))
+        NetState.Mobile -> mobile to Why.MOBILE
+        NetState.Other -> Target.Keep to Why.OTHER
+        NetState.None -> Target.Keep to Why.NONE
+    }
+
+    private fun reasonText(why: Why, s: NetState): String = when (why) {
+        Why.TRUSTED -> str(R.string.why_trusted, s.describe())
+        Why.TRUSTED_OPEN -> str(R.string.why_trusted_open, s.describe())
+        Why.UNTRUSTED -> str(R.string.why_untrusted, s.describe())
+        Why.UNKNOWN -> str(R.string.why_unknown, s.describe())
+        Why.MOBILE -> str(R.string.why_mobile)
+        Why.OTHER -> str(R.string.why_other)
+        Why.NONE -> str(R.string.why_none)
     }
 }
