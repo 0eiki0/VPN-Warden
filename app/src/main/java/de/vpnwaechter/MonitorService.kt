@@ -11,6 +11,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiInfo
 import android.os.IBinder
+import android.os.PowerManager
 import com.wireguard.android.backend.Tunnel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -89,6 +91,10 @@ class MonitorService : Service() {
     private var retryCount = 0
     private var started = false
     private var suppressRulesOnce = false
+    private var healthJob: Job? = null
+    /** Neustarts wegen fehlendem Handshake, ohne dass es danach besser wurde */
+    private var failedRestarts = 0
+    private var restartedByHealth = false
 
     private val callback = object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
@@ -123,8 +129,10 @@ class MonitorService : Service() {
                 .collect { s ->
                     updateNotification()
                     VpnTileService.requestUpdate(this@MonitorService)
-                    if (s == Tunnel.State.UP) { retryCount = 0; retryJob?.cancel() }
-                    else { maybeBlock(); maybeReconnect() }
+                    if (s == Tunnel.State.UP) {
+                        retryCount = 0; retryJob?.cancel()
+                        if (healthJob?.isActive != true) scheduleHealthCheck(Health.interval(failedRestarts))
+                    } else { maybeBlock(); maybeReconnect() }
                 }
         }
     }
@@ -244,6 +252,9 @@ class MonitorService : Service() {
             // Neues Netz -> Wiederverbinden sofort mit kurzen Abständen neu beginnen
             retryCount = 0
             retryJob?.cancel()
+            // Nach einem Netzwechsel bald prüfen, ob der Server noch antwortet
+            failedRestarts = 0
+            if (TunnelManager.state.value == Tunnel.State.UP) scheduleHealthCheck(Health.AFTER_NET_CHANGE_MS)
         }
 
         val suppress = suppressRulesOnce
@@ -276,6 +287,35 @@ class MonitorService : Service() {
                 TunnelManager.busy.first { !it }
             }
         }
+    }
+
+    /**
+     * Prüft regelmäßig, ob der Server noch antwortet (siehe [Health]) – nur bei eingeschaltetem
+     * Bildschirm, damit das Handy im Standby nicht deswegen aufwacht. Läuft nur, solange das VPN steht.
+     */
+    private fun scheduleHealthCheck(firstDelay: Long) {
+        healthJob?.cancel()
+        healthJob = scope.launch {
+            var wait = firstDelay
+            while (TunnelManager.state.value == Tunnel.State.UP) {
+                delay(wait)
+                if (getSystemService(PowerManager::class.java).isInteractive) checkHandshake()
+                wait = Health.interval(failedRestarts)
+            }
+        }
+    }
+
+    private suspend fun checkHandshake() {
+        val p = TunnelManager.active.value ?: return
+        val keepalive = withContext(Dispatchers.Default) { Health.keepalive(p.config) } ?: return
+        val latest = withContext(Dispatchers.IO) { TunnelManager.latestHandshake() } ?: return
+        if (!Health.isStale(latest, System.currentTimeMillis(), keepalive, TunnelManager.upSince)) {
+            if (restartedByHealth) { restartedByHealth = false; failedRestarts = 0 }
+            return
+        }
+        if (restartedByHealth) failedRestarts++
+        restartedByHealth = true
+        TunnelManager.restart(str(R.string.r_no_handshake))
     }
 
     /** Kill-Switch: VPN sollte an sein, ist es aber nicht -> Internet sperren. */

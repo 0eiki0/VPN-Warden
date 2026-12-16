@@ -264,4 +264,6 @@
     <string name="log_profiles_encrypted">Gespeicherte Verbindungen sind jetzt verschlüsselt</string>
     <string name="log_encrypt_failed">Verbindungen konnten nicht verschlüsselt werden (%1$s) – unverschlüsselt gespeichert</string>
     <string name="log_decrypt_failed">Gespeicherte Verbindungen konnten nicht entschlüsselt werden (%1$s)</string>
+    <string name="log_restart">%1$s wird neu verbunden: %2$s</string>
+    <string name="r_no_handshake">Server antwortet nicht</string>
 </resources>

@@ -156,19 +156,21 @@ object TunnelManager {
     }
 
     /** Verbindet [profileId] (null = ausgewählte Verbindung). Wechselt ggf. von einer anderen Verbindung. */
-    fun up(profileId: String?, reason: String) = submit {
+    fun up(profileId: String?, reason: String) = submit { upNow(profileId, reason) }
+
+    private fun upNow(profileId: String?, reason: String) {
         try {
             val profile = Prefs(appContext).resolve(profileId)
-            if (profile == null) { fail(str(R.string.err_no_connection)); return@submit }
+            if (profile == null) { fail(str(R.string.err_no_connection)); return }
             if (!hasVpnPermission(appContext)) {
                 fail(str(R.string.err_vpn_perm))
-                Notifications.showPermissionNeeded(appContext); return@submit
+                Notifications.showPermissionNeeded(appContext); return
             }
             val excl = exclusions()
             val cfg = withExclusions(parseConfig(profile.config), profile.config, excl)
             val realUp = _active.value != null && backend.getState(tunnel) == Tunnel.State.UP
             // Gleiche Verbindung mit gleicher Konfiguration und gleichen Ausnahmen läuft schon -> nichts tun
-            if (realUp && _active.value == profile && appliedExclusions == excl) return@submit
+            if (realUp && _active.value == profile && appliedExclusions == excl) return
 
             // Server-Adresse VOR dem Umschalten auflösen. Klappt das nicht, bleibt der
             // bisherige Tunnel (bzw. die Sperre) bestehen und es entsteht keine Lücke.
@@ -187,6 +189,7 @@ object TunnelManager {
             )
             backend.setState(tunnel, Tunnel.State.UP, cfg)
             appliedExclusions = excl
+            upSince = System.currentTimeMillis()
             _blocking.value = false
             _active.value = profile
             _state.value = Tunnel.State.UP
@@ -196,6 +199,40 @@ object TunnelManager {
             syncAfterError()
             if (shouldBlock()) blockNow(str(R.string.r_conn_failed))
         }
+    }
+
+    /** Seit wann die aktuelle Verbindung steht (ms seit 1970). */
+    @Volatile var upSince = 0L
+        private set
+
+    /** Letzter Handshake mit irgendeinem Server der aktiven Verbindung (0 = noch keiner, null = unbekannt). */
+    fun latestHandshake(): Long? = try {
+        if (_active.value == null) null
+        else backend.getStatistics(tunnel).let { st -> st.peers().maxOfOrNull { st.peer(it)?.latestHandshakeEpochMillis() ?: 0L } ?: 0L }
+    } catch (_: Exception) { null }
+
+    /**
+     * Die aktive Verbindung neu aufbauen (z. B. weil der Server nicht mehr antwortet). Dabei wird
+     * die Server-Adresse neu aufgelöst – wichtig bei DynDNS. Der Umweg über die Sperre verhindert,
+     * dass zwischendurch Verkehr am VPN vorbeigeht; Android ersetzt den Tunnel nahtlos.
+     */
+    fun restart(reason: String) = submit {
+        val profile = _active.value ?: return@submit
+        try {
+            if (backend.getState(tunnel) != Tunnel.State.UP) return@submit
+            EventLog.add(str(R.string.log_restart, profile.name, reason))
+            backend.setState(tunnel, Tunnel.State.UP, blockConfig())
+            _active.value = null
+            _state.value = Tunnel.State.DOWN
+            _blocking.value = true
+        } catch (e: Exception) {
+            fail(str(R.string.err_block, e.message ?: e.javaClass.simpleName))
+            syncAfterError()
+            return@submit
+        }
+        upNow(profile.id, reason)
+        // Fehlgeschlagen und kein Kill-Switch: nicht gesperrt lassen, sondern normal ins Internet
+        if (_blocking.value && !shouldBlock()) downNow(reason)
     }
 
     /** Sperre aktivieren (falls nicht schon aktiv). */
@@ -222,11 +259,13 @@ object TunnelManager {
     }
 
     /** Trennt die Verbindung bzw. hebt die Sperre auf. */
-    fun down(reason: String) = submit {
+    fun down(reason: String) = submit { downNow(reason) }
+
+    private fun downNow(reason: String) {
         try {
             if (backend.getState(tunnel) == Tunnel.State.DOWN) {
                 _state.value = Tunnel.State.DOWN; _active.value = null; _blocking.value = false
-                return@submit
+                return
             }
             EventLog.add(if (_blocking.value) str(R.string.log_unblocked, reason) else str(R.string.log_off, reason))
             backend.setState(tunnel, Tunnel.State.DOWN, null)
