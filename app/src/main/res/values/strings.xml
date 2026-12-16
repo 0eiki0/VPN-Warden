@@ -118,7 +118,7 @@
     <string name="protection">Protection</string>
     <string name="kill_switch">Block when down (kill switch)</string>
     <string name="kill_switch_sub">Blocks the internet while a VPN should be active (by rule or manually) but is not connected – until the connection is back</string>
-    <string name="kill_switch_info">Does not apply when a rule says “VPN off” or you disconnect yourself – then you have normal internet. If a server is set by DNS name, it is resolved before the block is lifted, so switching leaves as small a gap as possible. Only Android’s “Block connections without VPN” protects without any gap (even if the app is stopped).</string>
+    <string name="kill_switch_info">Does not apply when a rule says “VPN off” or you disconnect yourself – then you have normal internet. If a server is set by DNS name, it is resolved before the block is lifted. While the block is active, the app retries every minute, after an hour every 2 minutes; a network change retries right away.\n\nImportant: when switching between connections or changing app exclusions, Android rebuilds the VPN, and a few packets can slip out for a moment. Only Android’s “Block connections without VPN” (under Always-on VPN) protects without any gap – even when the app is stopped.</string>
     <string name="battery_opt">Battery optimization</string>
     <string name="battery_off">Disabled – Android won’t stop the app</string>
     <string name="battery_on">Active – please disable</string>

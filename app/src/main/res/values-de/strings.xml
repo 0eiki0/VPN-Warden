@@ -117,7 +117,7 @@
     <string name="protection">Schutz</string>
     <string name="kill_switch">Sperre bei Ausfall (Kill-Switch)</string>
     <string name="kill_switch_sub">Sperrt das Internet, solange laut Regeln oder von Hand ein VPN aktiv sein soll, es aber nicht steht – bis die Verbindung wieder da ist</string>
-    <string name="kill_switch_info">Gilt nicht, wenn eine Regel „VPN aus“ sagt oder du selbst trennst – dann hast du normal Internet. Ist ein Server per DNS-Name eingetragen, wird er aufgelöst, bevor die Sperre fällt, damit beim Umschalten möglichst keine Lücke entsteht. Absolut lückenlos (auch wenn die App beendet wird) schützt nur Androids „Verbindungen ohne VPN blockieren“.</string>
+    <string name="kill_switch_info">Gilt nicht, wenn eine Regel „VPN aus“ sagt oder du selbst trennst – dann hast du normal Internet. Ist ein Server per DNS-Name eingetragen, wird er aufgelöst, bevor die Sperre fällt. Solange gesperrt ist, versucht die App jede Minute neu zu verbinden, nach einer Stunde alle 2 Minuten; ein Netzwechsel löst sofort einen Versuch aus.\n\nWichtig: Beim Wechsel zwischen Verbindungen oder beim Ändern der App-Ausnahmen baut Android das VPN neu auf – dabei können kurz einzelne Pakete ungeschützt rausgehen. Absolut lückenlos (auch wenn die App beendet wird) schützt nur Androids „Verbindungen ohne VPN blockieren“ (unter „Durchgehend aktives VPN“).</string>
     <string name="battery_opt">Akku-Optimierung</string>
     <string name="battery_off">Deaktiviert – Android beendet die App nicht</string>
     <string name="battery_on">Aktiv – bitte deaktivieren</string>
