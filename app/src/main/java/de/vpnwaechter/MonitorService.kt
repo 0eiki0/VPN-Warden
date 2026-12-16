@@ -92,9 +92,10 @@ class MonitorService : Service() {
     private var started = false
     private var suppressRulesOnce = false
     private var healthJob: Job? = null
-    /** Neustarts wegen fehlendem Handshake, ohne dass es danach besser wurde */
-    private var failedRestarts = 0
-    private var restartedByHealth = false
+    /** Letzte Messung der aktiven Verbindung (für die Ausfallerkennung) */
+    private var lastSample: Health.Sample? = null
+    /** Zeitgesteuerte Rückkehr von einer Ausweich- zur Hauptverbindung */
+    private var returnJob: Job? = null
 
     private val callback = object : ConnectivityManager.NetworkCallback(FLAG_INCLUDE_LOCATION_INFO) {
         override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
@@ -129,11 +130,23 @@ class MonitorService : Service() {
                 .collect { s ->
                     updateNotification()
                     VpnTileService.requestUpdate(this@MonitorService)
-                    if (s == Tunnel.State.UP) {
-                        retryCount = 0; retryJob?.cancel()
-                        if (healthJob?.isActive != true) scheduleHealthCheck(Health.interval(failedRestarts))
-                    } else { maybeBlock(); maybeReconnect() }
+                    if (s == Tunnel.State.UP) { retryCount = 0; retryJob?.cancel() }
+                    else { maybeBlock(); maybeReconnect() }
                 }
+        }
+        // Neue Verbindung aufgebaut -> bald prüfen, ob der Server antwortet
+        scope.launch {
+            TunnelManager.active.collect { a ->
+                lastSample = null
+                if (a == null) healthJob?.cancel()
+                else {
+                    // Sind gerade alle Verbindungen ausgefallen, nicht im 25-s-Takt durchprobieren
+                    val rounds = TunnelManager.exhaustedRounds
+                    if (rounds > 0) scheduleHealthCheck(Health.interval(rounds), firstAlways = false)
+                    else scheduleHealthCheck(Health.AFTER_CONNECT_MS, firstAlways = true)
+                }
+                updateReturnTimer()
+            }
         }
     }
 
@@ -165,7 +178,11 @@ class MonitorService : Service() {
                     else -> connect(if (prefs.desiredOn) prefs.desiredProfileId else null, str(R.string.r_always_on))
                 }
             }
-            ACTION_REEVALUATE -> scheduleEvaluate(true)
+            ACTION_REEVALUATE -> {
+                // Einstellungen geändert (z. B. Rückkehr zur Hauptverbindung) -> Zeitplan neu
+                returnJob?.cancel(); updateReturnTimer()
+                scheduleEvaluate(true)
+            }
             ACTION_STOP -> {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -187,19 +204,44 @@ class MonitorService : Service() {
         if (prefs.serviceEnabled) Watchdog.kickSoon(this)
     }
 
-    private fun connect(profileId: String?, reason: String) {
+    /** @param retryPrimary false: eine laufende Ausweichverbindung für diese Verbindung beibehalten */
+    private fun connect(profileId: String?, reason: String, retryPrimary: Boolean = true) {
         prefs.desiredOn = true
         prefs.desiredProfileId = profileId
-        TunnelManager.up(profileId, reason)
+        TunnelManager.up(profileId, reason, retryPrimary)
+    }
+
+    private fun onFallback(): Boolean {
+        val a = TunnelManager.active.value
+        val p = TunnelManager.primary.value
+        return a != null && p != null && a.id != p.id
+    }
+
+    /** Einstellung „Nach Zeit“: nach x Minuten auf einer Ausweichverbindung die Hauptverbindung erneut versuchen. */
+    private fun updateReturnTimer() {
+        if (!onFallback() || prefs.returnMode != Prefs.RETURN_TIME) { returnJob?.cancel(); returnJob = null; return }
+        if (returnJob?.isActive == true) return
+        returnJob = scope.launch {
+            delay(prefs.returnMinutes * 60_000L)
+            val primary = TunnelManager.primary.value ?: return@launch
+            if (onFallback()) TunnelManager.up(primary.id, str(R.string.r_return))
+        }
+    }
+
+    /** Name der aktiven Verbindung, bei einer Ausweichverbindung mit Hinweis */
+    private fun activeLabel(): String? {
+        val a = TunnelManager.active.value ?: return null
+        val p = TunnelManager.primary.value
+        return if (p != null && p.id != a.id) str(R.string.fallback_for, a.name, p.name) else a.name
     }
 
     private fun goForeground() {
-        val n = Notifications.status(this, TunnelManager.active.value?.name, TunnelManager.blocking.value, _net.value, prefs.rulesEnabled)
+        val n = Notifications.status(this, activeLabel(), TunnelManager.blocking.value, _net.value, prefs.rulesEnabled)
         startForeground(Notifications.ID_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
     }
 
     private fun updateNotification() {
-        val n = Notifications.status(this, TunnelManager.active.value?.name, TunnelManager.blocking.value, _net.value, prefs.rulesEnabled)
+        val n = Notifications.status(this, activeLabel(), TunnelManager.blocking.value, _net.value, prefs.rulesEnabled)
         try { getSystemService(NotificationManager::class.java).notify(Notifications.ID_STATUS, n) } catch (_: SecurityException) { }
     }
 
@@ -252,9 +294,17 @@ class MonitorService : Service() {
             // Neues Netz -> Wiederverbinden sofort mit kurzen Abständen neu beginnen
             retryCount = 0
             retryJob?.cancel()
-            // Nach einem Netzwechsel bald prüfen, ob der Server noch antwortet
-            failedRestarts = 0
-            if (TunnelManager.state.value == Tunnel.State.UP) scheduleHealthCheck(Health.AFTER_NET_CHANGE_MS)
+            // Neues Netz: alle Verbindungen bekommen eine neue Chance
+            TunnelManager.resetFailures()
+            if (TunnelManager.state.value == Tunnel.State.UP) {
+                // (greifen gleich die Regeln, wählen die ohnehin die Hauptverbindung)
+                val rulesWillConnect = prefs.rulesEnabled && !suppressRulesOnce
+                if (onFallback() && prefs.returnMode == Prefs.RETURN_NET_CHANGE && !rulesWillConnect) {
+                    TunnelManager.primary.value?.let { TunnelManager.up(it.id, str(R.string.r_return)) }
+                }
+                // bald prüfen, ob der Server im neuen Netz antwortet
+                scheduleHealthCheck(Health.AFTER_NET_CHANGE_MS, firstAlways = true)
+            }
         }
 
         val suppress = suppressRulesOnce
@@ -262,7 +312,8 @@ class MonitorService : Service() {
         if (prefs.rulesEnabled && (changed || force) && !suppress) {
             val d = Rules.decide(prefs, state)
             when (val t = d.target) {
-                is Target.Connect -> connect(t.profileId, d.reason)
+                // Bei „Nach Zeit“ bleibt eine laufende Ausweichverbindung auch beim Netzwechsel bestehen
+                is Target.Connect -> connect(t.profileId, d.reason, retryPrimary = changed && prefs.returnMode == Prefs.RETURN_NET_CHANGE)
                 Target.Off -> { prefs.desiredOn = false; TunnelManager.down(d.reason) }
                 Target.Keep -> { maybeBlock(); maybeReconnect() }
             }
@@ -290,32 +341,48 @@ class MonitorService : Service() {
     }
 
     /**
-     * Prüft regelmäßig, ob der Server noch antwortet (siehe [Health]) – nur bei eingeschaltetem
-     * Bildschirm, damit das Handy im Standby nicht deswegen aufwacht. Läuft nur, solange das VPN steht.
+     * Ausfallerkennung (siehe [Health]): einmal kurz nach dem Aufbau bzw. nach einem Netzwechsel,
+     * danach regelmäßig – aber nur bei eingeschaltetem Bildschirm, damit das Handy im Standby nicht
+     * deswegen aufwacht. Eine Prüfung liest nur Zähler des Tunnels aus und sendet nichts.
      */
-    private fun scheduleHealthCheck(firstDelay: Long) {
+    private fun scheduleHealthCheck(firstDelay: Long, firstAlways: Boolean) {
         healthJob?.cancel()
         healthJob = scope.launch {
             var wait = firstDelay
-            while (TunnelManager.state.value == Tunnel.State.UP) {
+            var always = firstAlways
+            while (true) {
                 delay(wait)
-                if (getSystemService(PowerManager::class.java).isInteractive) checkHandshake()
-                wait = Health.interval(failedRestarts)
+                val p = TunnelManager.active.value ?: break
+                if (always || getSystemService(PowerManager::class.java).isInteractive) checkHealth(p)
+                always = false
+                wait = Health.interval(TunnelManager.exhaustedRounds)
             }
         }
     }
 
-    private suspend fun checkHandshake() {
-        val p = TunnelManager.active.value ?: return
-        val keepalive = withContext(Dispatchers.Default) { Health.keepalive(p.config) } ?: return
-        val latest = withContext(Dispatchers.IO) { TunnelManager.latestHandshake() } ?: return
-        if (!Health.isStale(latest, System.currentTimeMillis(), keepalive, TunnelManager.upSince)) {
-            if (restartedByHealth) { restartedByHealth = false; failedRestarts = 0 }
-            return
+    /** Ohne funktionierendes Netz (z. B. WLAN-Anmeldeseite) kann kein Server antworten – dann nicht wechseln. */
+    private fun hasWorkingNetwork() = networks.values.any { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
+
+    private suspend fun checkHealth(p: Profile) {
+        if (!hasWorkingNetwork()) return
+        val keepalive = withContext(Dispatchers.Default) { Health.keepalive(p.config) }
+        val first = withContext(Dispatchers.IO) { TunnelManager.sample() } ?: return
+        val verdict = Health.verdict(lastSample, first, TunnelManager.upSince, keepalive)
+        lastSample = first
+        when (verdict) {
+            Health.Verdict.OK -> TunnelManager.markHealthy()
+            Health.Verdict.UNKNOWN -> {}
+            Health.Verdict.SUSPECT -> {
+                // Verdacht kurz darauf bestätigen, bevor umgeschaltet wird
+                delay(Health.CONFIRM_MS)
+                if (TunnelManager.active.value?.id != p.id) return
+                val second = withContext(Dispatchers.IO) { TunnelManager.sample() } ?: return
+                lastSample = second
+                if (Health.verdict(first, second, TunnelManager.upSince, keepalive) == Health.Verdict.SUSPECT &&
+                    hasWorkingNetwork()
+                ) TunnelManager.failover(p)
+            }
         }
-        if (restartedByHealth) failedRestarts++
-        restartedByHealth = true
-        TunnelManager.restart(str(R.string.r_no_handshake))
     }
 
     /** Kill-Switch: VPN sollte an sein, ist es aber nicht -> Internet sperren. */

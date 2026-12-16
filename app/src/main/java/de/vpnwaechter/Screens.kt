@@ -161,6 +161,12 @@ fun HomeScreen(state: AppState, open: Open) {
                     leadingIcon = { Icon(Icons.Filled.Refresh, null, Modifier.size(18.dp)) }
                 )
             }
+            val primary by TunnelManager.primary.collectAsState()
+            val fallbackFor = primary?.takeIf { up && active != null && it.id != active?.id }
+            fallbackFor?.let {
+                Spacer(Modifier.height(4.dp))
+                Text(str(R.string.fallback_active, it.name), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
             error?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
@@ -367,6 +373,8 @@ fun ProfilesScreen(state: AppState, open: Open) {
             }
         }
 
+        if (state.profiles.size > 1) FallbackGroup(state)
+
         error?.let { WarningCard(it) }
 
         Group(str(R.string.add)) {
@@ -390,6 +398,66 @@ fun ProfilesScreen(state: AppState, open: Open) {
             }
         }
     }
+}
+
+/** Ausweichverbindungen: Reihenfolge und Rückkehr zur Hauptverbindung. */
+@Composable
+private fun FallbackGroup(state: AppState) {
+    Group(str(R.string.fallback_group)) {
+        SwitchRow(str(R.string.fallback_switch), str(R.string.fallback_sub), state.fallbackEnabled) {
+            state.fallbackEnabled = it
+        }
+        if (!state.fallbackEnabled) return@Group
+        GroupDivider()
+        Text(
+            str(R.string.fallback_order), Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp),
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary
+        )
+        state.profiles.forEachIndexed { i, pr ->
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("${i + 1}.", Modifier.width(28.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(pr.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                IconButton(onClick = { state.moveProfile(pr.id, -1) }, enabled = i > 0) {
+                    Icon(Icons.Filled.KeyboardArrowUp, str(R.string.move_up))
+                }
+                IconButton(onClick = { state.moveProfile(pr.id, 1) }, enabled = i < state.profiles.lastIndex) {
+                    Icon(Icons.Filled.KeyboardArrowDown, str(R.string.move_down))
+                }
+            }
+        }
+        GroupDivider()
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(str(R.string.return_title), fontWeight = FontWeight.Medium)
+            val byTime = state.returnMode == Prefs.RETURN_TIME
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SegmentedButton(!byTime, { state.returnMode = Prefs.RETURN_NET_CHANGE }, SegmentedButtonDefaults.itemShape(0, 2)) {
+                    Text(str(R.string.return_net))
+                }
+                SegmentedButton(byTime, { state.returnMode = Prefs.RETURN_TIME }, SegmentedButtonDefaults.itemShape(1, 2)) {
+                    Text(str(R.string.return_time))
+                }
+            }
+            if (byTime) {
+                val options = Prefs.RETURN_MINUTES
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    options.forEachIndexed { i, m ->
+                        SegmentedButton(state.returnMinutes == m, { state.returnMinutes = m },
+                            SegmentedButtonDefaults.itemShape(i, options.size)) {
+                            Text(if (m < 60) str(R.string.minutes_short, m) else str(R.string.hours_short, m / 60))
+                        }
+                    }
+                }
+            }
+            Text(
+                if (byTime) str(R.string.return_time_sub, state.returnMinutes) else str(R.string.return_net_sub),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+    if (state.fallbackEnabled) InfoText(str(R.string.fallback_info))
 }
 
 /* ====================================================================== */

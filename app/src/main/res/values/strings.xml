@@ -162,7 +162,6 @@
     <string name="log_switch">Switching to “%1$s” – %2$s</string>
     <string name="log_on_unblocked">VPN ON “%1$s” – block lifted – %2$s</string>
     <string name="log_on">VPN ON “%1$s” – %2$s</string>
-    <string name="err_conn_failed">Connection failed: %1$s</string>
     <string name="r_conn_failed">connection failed</string>
     <string name="err_block_perm">Cannot block: VPN permission missing – please open the app</string>
     <string name="log_blocked">Internet BLOCKED – %1$s</string>
@@ -265,6 +264,25 @@
     <string name="log_profiles_encrypted">Saved connections are now encrypted</string>
     <string name="log_encrypt_failed">Could not encrypt connections (%1$s) – saved unencrypted</string>
     <string name="log_decrypt_failed">Could not decrypt saved connections (%1$s)</string>
-    <string name="log_restart">Reconnecting %1$s: %2$s</string>
     <string name="r_no_handshake">server not responding</string>
+    <string name="fallback_group">Fallback connections</string>
+    <string name="fallback_switch">Use the next connection if one fails</string>
+    <string name="fallback_sub">If a connection does not work, the others are tried in this order</string>
+    <string name="fallback_order">Order</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="return_title">Back to the main connection</string>
+    <string name="return_net">On network change</string>
+    <string name="return_time">After a while</string>
+    <string name="return_net_sub">The main connection is tried again as soon as you change networks (e.g. leave Wi-Fi). Otherwise the fallback stays.</string>
+    <string name="return_time_sub">The main connection is tried again every %1$d minutes while a fallback is running – also without a network change.</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="hours_short">%1$d h</string>
+    <string name="fallback_info">A connection counts as failed if it can’t be set up (e.g. server name not found) or if the server doesn’t answer: data is sent but nothing comes back. This is checked about 25 seconds after connecting, after a network change and then every 5 minutes while the screen is on. Switching goes through the kill-switch block, so no traffic slips past the VPN. Rules still decide which connection is the main one.</string>
+    <string name="fallback_active">Fallback for %1$s</string>
+    <string name="fallback_for">%1$s (fallback for %2$s)</string>
+    <string name="r_fallback">%1$s not reachable</string>
+    <string name="r_return">back to the main connection</string>
+    <string name="log_dead">%1$s: server not responding</string>
+    <string name="err_conn_failed_named">%1$s: connection failed: %2$s</string>
 </resources>

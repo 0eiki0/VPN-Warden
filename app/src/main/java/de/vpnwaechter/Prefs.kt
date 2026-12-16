@@ -122,6 +122,23 @@ class Prefs(context: Context) {
         return all.find { it.id == id } ?: all.find { it.id == selectedProfileId } ?: all.firstOrNull()
     }
 
+    // ---------------- Ausweichverbindungen ----------------
+
+    /** Fällt eine Verbindung aus, die übrigen in der Reihenfolge der Verbindungsliste versuchen. */
+    var fallbackEnabled: Boolean
+        get() = sp.getBoolean("fallback", false)
+        set(v) = sp.edit { putBoolean("fallback", v) }
+
+    /** Wann es von einer Ausweichverbindung zurück zur Hauptverbindung geht: [RETURN_NET_CHANGE] oder [RETURN_TIME]. */
+    var returnMode: String
+        get() = sp.getString("returnMode", RETURN_NET_CHANGE) ?: RETURN_NET_CHANGE
+        set(v) = sp.edit { putString("returnMode", v) }
+
+    /** Bei [RETURN_TIME]: nach so vielen Minuten */
+    var returnMinutes: Int
+        get() = sp.getInt("returnMinutes", 30)
+        set(v) = sp.edit { putInt("returnMinutes", v) }
+
     // ---------------- Zustand / Dauerbetrieb ----------------
 
     var desiredOn: Boolean
@@ -241,6 +258,10 @@ class Prefs(context: Context) {
                 Profile(o.getString("id"), o.getString("name"), o.getString("config"))
             }
         }
+
+        const val RETURN_NET_CHANGE = "net"
+        const val RETURN_TIME = "time"
+        val RETURN_MINUTES = listOf(15, 30, 60, 120)
 
         const val THEME_SYSTEM = "system"
         const val THEME_LIGHT = "light"

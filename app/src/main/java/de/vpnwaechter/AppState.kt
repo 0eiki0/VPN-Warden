@@ -97,6 +97,19 @@ class AppState(private val ctx: Context) {
         if (TunnelManager.state.value == Tunnel.State.UP && TunnelManager.active.value?.id != id) connect(id)
     }
 
+    /** Verbindung in der Liste (= Reihenfolge der Ausweichverbindungen) um [delta] Plätze verschieben. */
+    fun moveProfile(id: String, delta: Int) {
+        val i = profiles.indexOfFirst { it.id == id }
+        val j = i + delta
+        if (i < 0 || j !in profiles.indices) return
+        profiles = profiles.toMutableList().apply { add(j, removeAt(i)) }
+    }
+
+    // ---------------- Ausweichverbindungen ----------------
+    var fallbackEnabled by stored(prefs.fallbackEnabled, { prefs.fallbackEnabled = it }, {})
+    var returnMode by stored(prefs.returnMode, { prefs.returnMode = it })
+    var returnMinutes by stored(prefs.returnMinutes, { prefs.returnMinutes = it })
+
     // ---------------- Regeln ----------------
     var rulesEnabled by stored(prefs.rulesEnabled, { prefs.rulesEnabled = it })
     var trusted by stored(prefs.trustedSsids, { prefs.trustedSsids = it })

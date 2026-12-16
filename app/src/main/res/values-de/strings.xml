@@ -161,7 +161,6 @@
     <string name="log_switch">Wechsel zu „%1$s“ – %2$s</string>
     <string name="log_on_unblocked">VPN EIN „%1$s“ – Sperre aufgehoben – %2$s</string>
     <string name="log_on">VPN EIN „%1$s“ – %2$s</string>
-    <string name="err_conn_failed">Verbindung fehlgeschlagen: %1$s</string>
     <string name="r_conn_failed">Verbindung fehlgeschlagen</string>
     <string name="err_block_perm">Sperre nicht möglich: VPN-Berechtigung fehlt – bitte App öffnen</string>
     <string name="log_blocked">Internet GESPERRT – %1$s</string>
@@ -264,6 +263,25 @@
     <string name="log_profiles_encrypted">Gespeicherte Verbindungen sind jetzt verschlüsselt</string>
     <string name="log_encrypt_failed">Verbindungen konnten nicht verschlüsselt werden (%1$s) – unverschlüsselt gespeichert</string>
     <string name="log_decrypt_failed">Gespeicherte Verbindungen konnten nicht entschlüsselt werden (%1$s)</string>
-    <string name="log_restart">%1$s wird neu verbunden: %2$s</string>
     <string name="r_no_handshake">Server antwortet nicht</string>
+    <string name="fallback_group">Ausweichverbindungen</string>
+    <string name="fallback_switch">Bei Ausfall nächste Verbindung nehmen</string>
+    <string name="fallback_sub">Funktioniert eine Verbindung nicht, werden die anderen in dieser Reihenfolge versucht</string>
+    <string name="fallback_order">Reihenfolge</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="return_title">Zurück zur Hauptverbindung</string>
+    <string name="return_net">Beim Netzwechsel</string>
+    <string name="return_time">Nach Zeit</string>
+    <string name="return_net_sub">Die Hauptverbindung wird wieder versucht, sobald du das Netz wechselst (z. B. das WLAN verlässt). Bis dahin bleibt die Ausweichverbindung.</string>
+    <string name="return_time_sub">Die Hauptverbindung wird alle %1$d Minuten wieder versucht, solange eine Ausweichverbindung läuft – auch ohne Netzwechsel.</string>
+    <string name="minutes_short">%1$d Min.</string>
+    <string name="hours_short">%1$d Std.</string>
+    <string name="fallback_info">Als ausgefallen gilt eine Verbindung, wenn sie sich nicht aufbauen lässt (z. B. Server-Name nicht auflösbar) oder der Server nicht antwortet: Es werden Daten gesendet, aber nichts kommt zurück. Geprüft wird etwa 25 Sekunden nach dem Verbinden, nach einem Netzwechsel und danach alle 5 Minuten bei eingeschaltetem Bildschirm. Umgeschaltet wird über die Sperre, dabei geht kein Verkehr am VPN vorbei. Welche Verbindung die Hauptverbindung ist, bestimmen weiterhin die Regeln.</string>
+    <string name="fallback_active">Ausweichverbindung für %1$s</string>
+    <string name="fallback_for">%1$s (Ausweich für %2$s)</string>
+    <string name="r_fallback">%1$s nicht erreichbar</string>
+    <string name="r_return">zurück zur Hauptverbindung</string>
+    <string name="log_dead">%1$s: Server antwortet nicht</string>
+    <string name="err_conn_failed_named">%1$s: Verbindung fehlgeschlagen: %2$s</string>
 </resources>
