@@ -39,8 +39,25 @@ object TunnelManager {
     private val _lastError = MutableStateFlow<String?>(null)
     val lastError: StateFlow<String?> = _lastError
 
-    @Volatile var busy = false
-        private set
+    /**
+     * true, solange eine Aufgabe läuft ODER noch in der Warteschlange steht. Wird schon beim
+     * Einreihen gesetzt – sonst könnte z. B. eine Sperre eingereiht werden, während ein
+     * Verbindungsaufbau noch wartet, und den gerade aufgebauten Tunnel wieder ersetzen.
+     */
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy
+    private var pending = 0
+    private val pendingLock = Any()
+
+    /** Reiht [task] im Tunnel-Thread ein und hält [busy] aktuell. */
+    private fun submit(task: () -> Unit) {
+        synchronized(pendingLock) { pending++; _busy.value = true }
+        executor.execute {
+            try { task() } finally {
+                synchronized(pendingLock) { pending--; _busy.value = pending > 0 }
+            }
+        }
+    }
 
     private val tunnel = object : Tunnel {
         override fun getName() = "vpnwaechter"
@@ -109,14 +126,13 @@ object TunnelManager {
         val active = _active.value
         when {
             active != null -> up(active.id, reason)
-            _blocking.value -> executor.execute {
-                busy = true
+            _blocking.value -> submit {
                 try {
                     if (backend.getState(tunnel) == Tunnel.State.UP) backend.setState(tunnel, Tunnel.State.UP, blockConfig())
                 } catch (e: Exception) {
                     fail(str(R.string.err_block, e.message ?: e.javaClass.simpleName))
                     syncAfterError()
-                } finally { busy = false }
+                }
             }
         }
     }
@@ -140,20 +156,19 @@ object TunnelManager {
     }
 
     /** Verbindet [profileId] (null = ausgewählte Verbindung). Wechselt ggf. von einer anderen Verbindung. */
-    fun up(profileId: String?, reason: String) = executor.execute {
-        busy = true
+    fun up(profileId: String?, reason: String) = submit {
         try {
             val profile = Prefs(appContext).resolve(profileId)
-            if (profile == null) { fail(str(R.string.err_no_connection)); return@execute }
+            if (profile == null) { fail(str(R.string.err_no_connection)); return@submit }
             if (!hasVpnPermission(appContext)) {
                 fail(str(R.string.err_vpn_perm))
-                Notifications.showPermissionNeeded(appContext); return@execute
+                Notifications.showPermissionNeeded(appContext); return@submit
             }
             val excl = exclusions()
             val cfg = withExclusions(parseConfig(profile.config), profile.config, excl)
             val realUp = _active.value != null && backend.getState(tunnel) == Tunnel.State.UP
             // Gleiche Verbindung mit gleicher Konfiguration und gleichen Ausnahmen läuft schon -> nichts tun
-            if (realUp && _active.value == profile && appliedExclusions == excl) return@execute
+            if (realUp && _active.value == profile && appliedExclusions == excl) return@submit
 
             // Server-Adresse VOR dem Umschalten auflösen. Klappt das nicht, bleibt der
             // bisherige Tunnel (bzw. die Sperre) bestehen und es entsteht keine Lücke.
@@ -180,19 +195,15 @@ object TunnelManager {
             fail(str(R.string.err_conn_failed, e.message ?: e.javaClass.simpleName))
             syncAfterError()
             if (shouldBlock()) blockNow(str(R.string.r_conn_failed))
-        } finally {
-            busy = false
         }
     }
 
     /** Sperre aktivieren (falls nicht schon aktiv). */
-    fun block(reason: String) = executor.execute {
-        busy = true
-        try { blockNow(reason) } finally { busy = false }
-    }
+    fun block(reason: String) = submit { blockNow(reason) }
 
     private fun blockNow(reason: String) {
-        if (_blocking.value && backend.getState(tunnel) == Tunnel.State.UP) return
+        // Schon gesperrt – oder eine echte Verbindung steht: die nie durch die Sperre ersetzen
+        if ((_blocking.value || _active.value != null) && backend.getState(tunnel) == Tunnel.State.UP) return
         if (!hasVpnPermission(appContext)) {
             fail(str(R.string.err_block_perm))
             Notifications.showPermissionNeeded(appContext)
@@ -211,12 +222,11 @@ object TunnelManager {
     }
 
     /** Trennt die Verbindung bzw. hebt die Sperre auf. */
-    fun down(reason: String) = executor.execute {
-        busy = true
+    fun down(reason: String) = submit {
         try {
             if (backend.getState(tunnel) == Tunnel.State.DOWN) {
                 _state.value = Tunnel.State.DOWN; _active.value = null; _blocking.value = false
-                return@execute
+                return@submit
             }
             EventLog.add(if (_blocking.value) str(R.string.log_unblocked, reason) else str(R.string.log_off, reason))
             backend.setState(tunnel, Tunnel.State.DOWN, null)
@@ -226,8 +236,6 @@ object TunnelManager {
             _lastError.value = null
         } catch (e: Exception) {
             fail(str(R.string.err_generic, "${e.javaClass.simpleName}: ${e.message ?: ""}".trim()))
-        } finally {
-            busy = false
         }
     }
 

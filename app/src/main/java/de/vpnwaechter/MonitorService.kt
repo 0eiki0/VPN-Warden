@@ -21,6 +21,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
@@ -266,18 +267,13 @@ class MonitorService : Service() {
         if (retryJob?.isActive == true) return
         retryJob = scope.launch {
             while (shouldReconnect()) {
-                // Abstände wachsen, damit ein nicht erreichbarer Server nicht den ganzen Tag
-                // jede Minute das Funkmodul weckt. Bei gesperrtem Internet (Kill-Switch) höchstens
-                // 1 Minute, sonst bis 5 Minuten. Ein Netzwechsel setzt die Abstände zurück.
-                val steps = if (prefs.killSwitch) RETRY_KILL_SWITCH else RETRY_NORMAL
-                delay(steps[retryCount.coerceAtMost(steps.lastIndex)])
+                delay(retryDelay(retryCount, prefs.killSwitch))
                 // Läuft gerade ein Verbindungsaufbau (kann bis ~10 s dauern), dessen Ende abwarten
-                while (TunnelManager.busy) delay(1_000)
+                TunnelManager.busy.first { !it }
                 if (!shouldReconnect()) break
                 retryCount++
                 TunnelManager.up(prefs.desiredProfileId, str(R.string.r_auto_reconnect))
-                delay(1_000)
-                while (TunnelManager.busy) delay(1_000)
+                TunnelManager.busy.first { !it }
             }
         }
     }
@@ -285,7 +281,7 @@ class MonitorService : Service() {
     /** Kill-Switch: VPN sollte an sein, ist es aber nicht -> Internet sperren. */
     private fun maybeBlock() {
         if (prefs.killSwitch && prefs.desiredOn && TunnelManager.state.value != Tunnel.State.UP &&
-            !TunnelManager.blocking.value && !TunnelManager.busy
+            !TunnelManager.blocking.value && !TunnelManager.busy.value
         ) TunnelManager.block(str(R.string.r_should_be_up))
     }
 
@@ -296,4 +292,20 @@ class MonitorService : Service() {
 
 private val RETRY_NORMAL = listOf(2_000L, 5_000L, 15_000L, 30_000L, 60_000L, 120_000L, 300_000L)
 private val RETRY_KILL_SWITCH = listOf(2_000L, 5_000L, 15_000L, 30_000L, 60_000L)
+
+/** Nach so vielen Versuchen (gut 1 Stunde) mit Kill-Switch seltener versuchen. */
+internal const val KILL_SWITCH_SLOW_AFTER = 60
+private const val KILL_SWITCH_SLOW_DELAY = 120_000L
+
+/**
+ * Wartezeit vor dem Versuch Nr. [count] (ab 0). Die Abstände wachsen, damit ein nicht
+ * erreichbarer Server nicht den ganzen Tag das Funkmodul weckt: ohne Kill-Switch bis 5 Minuten.
+ * Mit Kill-Switch (Internet gesperrt) zunächst höchstens 1 Minute, nach gut einer Stunde ohne
+ * Erfolg 2 Minuten. Ein Netzwechsel setzt die Zählung zurück.
+ */
+internal fun retryDelay(count: Int, killSwitch: Boolean): Long {
+    if (killSwitch && count >= KILL_SWITCH_SLOW_AFTER) return KILL_SWITCH_SLOW_DELAY
+    val steps = if (killSwitch) RETRY_KILL_SWITCH else RETRY_NORMAL
+    return steps[count.coerceIn(0, steps.lastIndex)]
+}
 private const val WifiManagerUnknownSsid = "<unknown ssid>"
