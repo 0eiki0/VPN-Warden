@@ -40,14 +40,20 @@ private fun isInstalled(ctx: Context, pkg: String) = try {
     ctx.packageManager.getApplicationInfo(pkg, 0); true
 } catch (_: PackageManager.NameNotFoundException) { false }
 
-private fun appEntry(ctx: Context, pkg: String): AppEntry? = try {
-    val pm = ctx.packageManager
-    val info = pm.getApplicationInfo(pkg, 0)
-    val icon = try { pm.getApplicationIcon(info).toBitmap(96, 96).asImageBitmap() } catch (_: Exception) { null }
-    AppEntry(pkg, pm.getApplicationLabel(info).toString(), icon)
+private fun loadIcon(ctx: Context, pkg: String): ImageBitmap? = try {
+    ctx.packageManager.getApplicationIcon(pkg).toBitmap(96, 96).asImageBitmap()
 } catch (_: Exception) { null }
 
-/** Alle Apps mit Symbol im App-Menü, alphabetisch. */
+private fun appEntry(ctx: Context, pkg: String, withIcon: Boolean = true): AppEntry? = try {
+    val pm = ctx.packageManager
+    val info = pm.getApplicationInfo(pkg, 0)
+    AppEntry(pkg, pm.getApplicationLabel(info).toString(), if (withIcon) loadIcon(ctx, pkg) else null)
+} catch (_: Exception) { null }
+
+/**
+ * Alle Apps mit Symbol im App-Menü, alphabetisch – ohne Symbole: Die lädt die Liste erst,
+ * wenn eine Zeile sichtbar wird (sonst einige MB Bitmaps für Apps, die nie angezeigt werden).
+ */
 private fun launchableApps(ctx: Context): List<AppEntry> {
     val pm = ctx.packageManager
     val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -55,7 +61,7 @@ private fun launchableApps(ctx: Context): List<AppEntry> {
         .map { it.activityInfo.packageName }
         .distinct()
         .filter { it != ctx.packageName }
-        .mapNotNull { appEntry(ctx, it) }
+        .mapNotNull { appEntry(ctx, it, withIcon = false) }
         .sortedBy { it.label.lowercase() }
 }
 
@@ -137,6 +143,14 @@ private fun AppIcon(icon: ImageBitmap?) {
     else IconBubble(painterResource(R.drawable.ic_shield))
 }
 
+/** Symbol erst laden, wenn die Zeile angezeigt wird. */
+@Composable
+private fun LazyAppIcon(pkg: String) {
+    val ctx = LocalContext.current
+    val icon by produceState<ImageBitmap?>(null, pkg) { value = withContext(Dispatchers.IO) { loadIcon(ctx, pkg) } }
+    AppIcon(icon)
+}
+
 @Composable
 private fun AppPicker(exclude: Set<String>, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val ctx = LocalContext.current
@@ -165,7 +179,7 @@ private fun AppPicker(exclude: Set<String>, onDismiss: () -> Unit, onPick: (Stri
                             ListItem(
                                 modifier = Modifier.clickable { onPick(a.pkg) },
                                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                leadingContent = { AppIcon(a.icon) },
+                                leadingContent = { LazyAppIcon(a.pkg) },
                                 headlineContent = { Text(a.label) },
                                 supportingContent = { Text(a.pkg, style = MaterialTheme.typography.bodySmall) }
                             )
