@@ -14,6 +14,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        EventLog.init(this)
         Notifications.createChannels(this)
         TunnelManager.init(this)
         if (Prefs(this).serviceEnabled) Watchdog.schedule(this)
