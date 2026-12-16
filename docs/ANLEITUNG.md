@@ -44,8 +44,9 @@ Ein WLAN kann nur in einer der beiden Listen stehen. Die Regeln greifen bei jede
 ## Was „dauerhaft aktiv“ technisch bedeutet
 - Vordergrund-Dienst mit dauerhafter Benachrichtigung (wird von Android nicht beendet)
 - Start beim Hochfahren und nach App-Updates
-- Watchdog (alle 15 Min.) startet den Dienst neu, falls er doch beendet wurde
-- „VPN immer aktiv halten“: bei Abbruch automatische Neuverbindung (2 s … 60 s Abstand)
+- Watchdog (stündlich) startet den Dienst neu, falls er doch beendet wurde
+- „VPN immer aktiv halten“: bei Abbruch automatische Neuverbindung (2 s … 5 min Abstand, mit Kill-Switch 1 min, nach einer Stunde 2 min)
+- Toter Server: Mit `PersistentKeepalive` in der Konfiguration erkennt die App einen fehlenden Handshake (z. B. neue IP bei DynDNS) und verbindet neu – nur bei eingeschaltetem Bildschirm
 - **Sperre bei Ausfall (Kill-Switch)** unter Dauerbetrieb → Schutz: Soll laut Regel oder von Hand ein VPN
   aktiv sein, steht aber nicht (Server-Adresse nicht auflösbar, Abbruch, Wechsel), wird das gesamte
   Internet (IPv4 + IPv6) gesperrt, bis die Verbindung wieder steht. Die Startseite wird dann rot
