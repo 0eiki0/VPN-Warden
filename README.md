@@ -42,7 +42,7 @@ The official WireGuard app connects – but it doesn't know *where* you are. VPN
 - 🔁 **Always running** → survives reboots, app updates and Android's battery saver
 - 🔔 **Update notification** (optional) → tells you when a new version is on GitHub
 
-No tracking, no ads, no account, no cloud. Your keys never leave your phone.
+No tracking, no ads, no account, no cloud. Your keys are stored **encrypted** and never leave your phone.
 
 ## Download
 
@@ -81,7 +81,12 @@ If a VPN *should* be on – by rule or because you switched it on – but the co
 traffic (IPv4 + IPv6)** until the tunnel is back.
 
 The home screen turns red: **Internet blocked**. Disconnecting manually or a "VPN off" rule lifts
-the block immediately.
+the block immediately. While blocked, the app tries to reconnect every minute (every 2 minutes after an
+hour without success); a network change triggers a new attempt right away.
+
+> 💡 When switching between connections or changing excluded apps, Android rebuilds the VPN and a few
+> packets can slip out for a moment. Only Android's *"Block connections without VPN"* (under *Always-on VPN*)
+> closes that gap completely – even when the app is stopped.
 
 <br clear="right">
 
@@ -149,8 +154,12 @@ their traffic goes directly to the internet, everything else stays protected.
 
 - **Foreground service** with a permanent notification – Android doesn't kill it
 - **Autostart** after rebooting the phone and after app updates
-- **Automatic reconnect** if the connection drops (2 s … 60 s back-off)
-- **Watchdog** every 15 minutes restarts the service if it was stopped anyway
+- **Automatic reconnect** if the connection drops (2 s … 5 min back-off, 1 min with the kill switch)
+- **Detects a dead server** – WireGuard shows "connected" even when the server no longer answers
+  (e.g. a new IP behind DynDNS). With `PersistentKeepalive` in your configuration, VPN Warden notices the
+  missing handshake and reconnects, resolving the server name again – without a gap, via the kill-switch block.
+  Only checked while the screen is on, so it costs no battery in standby.
+- **Watchdog** every hour restarts the service if it was stopped anyway
 - Support for Android's **Always-on VPN**
 - A **permissions page** shows what is still missing and takes you to the right setting with one tap
 
@@ -178,7 +187,8 @@ Every switch is logged with time and reason – e.g. *"VPN ON 'Home' – Wi-Fi '
 unknown Wi-Fi"* or *"VPN OFF – Wi-Fi 'Home-WiFi' is trusted"*. So you always know why the VPN is on
 or off.
 
-The log stays on the phone and is only kept in memory.
+The last 100 entries are kept on the phone, so they survive a restart of the app (e.g. to see why the
+service was restarted). The log is never included in backups and never leaves the phone.
 
 <br clear="right">
 
@@ -200,7 +210,17 @@ The log stays on the phone and is only kept in memory.
 ## Privacy & permissions
 
 VPN Warden has **no tracking, no ads, no analytics and no account**. Nothing leaves your phone except
-your own VPN traffic – and, only if you turn on the optional update check, one request a day to GitHub. Your WireGuard keys are excluded from cloud backups and device transfers.
+your own VPN traffic – and, only if you turn on the optional update check, one request a day to GitHub.
+
+Your WireGuard keys are protected:
+
+- **Encrypted storage** – saved connections are encrypted (AES-256-GCM) with a key that lives in the
+  **Android Keystore**, on most phones inside the secure hardware. The key can't be read out of the
+  phone, so a copy of the app's files is useless.
+- **No backups** – excluded from cloud backups and device transfers. On a new phone, simply import the
+  configuration again (e.g. QR code).
+- **No screenshots** – the connection editor, which shows the private key, is hidden from screenshots,
+  screen recordings and the recent-apps preview.
 
 | Permission | Why |
 |---|---|
@@ -239,8 +259,14 @@ goes to the WireGuard tunnel, and the biggest factor there is `PersistentKeepali
 configuration: `PersistentKeepalive = 25` sends a packet every 25 seconds whenever the phone is
 awake, keeping the mobile radio in its high-power state for longer. You usually
 only need it if your phone must be *reachable* from the server side; for normal browsing remove the
-line (or set it to `0`). With an unreachable server, reconnect attempts slow down to one every
-5 minutes (1 minute with the kill switch on).
+line (or set it to `0`). Without it, VPN Warden can't detect a dead server, though (see
+*Always running*). With an unreachable server, reconnect attempts slow down to one every 5 minutes
+(with the kill switch on: every minute, after an hour every 2 minutes).
+
+**My server is behind DynDNS – what happens when its IP changes?**
+Add `PersistentKeepalive = 25` to the `[Peer]` section. VPN Warden then notices within a few minutes
+that the server no longer answers and reconnects, looking up the new IP. Without keepalive, toggle the
+VPN off and on once.
 
 **Do I need a server?**
 Yes – VPN Warden is a *client*. It connects to your own WireGuard server (wg-easy, FRITZ!Box, OpenWrt, a VPS …).
@@ -283,6 +309,8 @@ Requirements: JDK 17+, Android SDK (platform 36).
 ```bash
 ./gradlew assembleRelease
 ```
+
+Run the unit tests with `./gradlew testDebugUnitTest` (also run by GitHub Actions on every push).
 
 Without a signing key the result is an **unsigned** APK in `app/build/outputs/apk/release/`.
 To sign locally, place `keystore/release.jks` and `keystore/keystore.properties`

@@ -43,7 +43,7 @@ Die offizielle WireGuard-App verbindet – aber sie weiß nicht, *wo* du gerade 
 - 🔁 **Läuft dauerhaft** → übersteht Neustarts, App-Updates und Androids Akku-Sparmodus
 - 🔔 **Update-Hinweis** (optional) → meldet sich, wenn auf GitHub eine neue Version bereitsteht
 
-Kein Tracking, keine Werbung, kein Konto, keine Cloud. Deine Schlüssel verlassen nie dein Handy.
+Kein Tracking, keine Werbung, kein Konto, keine Cloud. Deine Schlüssel werden **verschlüsselt** gespeichert und verlassen nie dein Handy.
 
 ## Download
 
@@ -85,7 +85,12 @@ nicht (Server nicht erreichbar, Abbruch, Wechsel zwischen Servern), dann **sperr
 gesamten Internetverkehr (IPv4 + IPv6)**, bis der Tunnel wieder steht.
 
 Die Startseite wird rot: **Internet gesperrt**. Trennen von Hand oder eine Regel „VPN aus“ hebt die
-Sperre sofort auf.
+Sperre sofort auf. Solange gesperrt ist, versucht die App jede Minute neu zu verbinden (nach einer Stunde
+ohne Erfolg alle 2 Minuten); ein Netzwechsel löst sofort einen neuen Versuch aus.
+
+> 💡 Beim Wechsel zwischen Verbindungen oder beim Ändern der App-Ausnahmen baut Android das VPN neu auf,
+> dabei können kurz einzelne Pakete ungeschützt rausgehen. Ganz lückenlos – auch wenn die App beendet
+> wird – schützt nur Androids *„Verbindungen ohne VPN blockieren“* (unter *„Durchgehend aktives VPN“*).
 
 <br clear="right">
 
@@ -153,8 +158,12 @@ Ihr Verkehr geht direkt ins Internet, alles andere bleibt geschützt.
 
 - **Vordergrund-Dienst** mit dauerhafter Benachrichtigung – Android beendet ihn nicht
 - **Autostart** nach dem Neustart des Handys und nach App-Updates
-- **Automatische Neuverbindung** bei Abbruch (2 s … 60 s Abstand)
-- **Watchdog** alle 15 Minuten startet den Dienst neu, falls er doch beendet wurde
+- **Automatische Neuverbindung** bei Abbruch (2 s … 5 min Abstand, mit Kill-Switch 1 min)
+- **Erkennt einen toten Server** – WireGuard zeigt „verbunden“, auch wenn der Server nicht mehr antwortet
+  (z. B. neue IP bei DynDNS). Steht `PersistentKeepalive` in deiner Konfiguration, bemerkt VPN Warden den
+  fehlenden Handshake und verbindet neu, wobei der Server-Name neu aufgelöst wird – ohne Lücke, über die
+  Sperre. Geprüft wird nur bei eingeschaltetem Bildschirm, im Standby kostet das keinen Akku.
+- **Watchdog** stündlich startet den Dienst neu, falls er doch beendet wurde
 - Unterstützung für Androids **„Durchgehend aktives VPN“**
 - Die Seite **Berechtigungen** zeigt, was noch fehlt, und führt mit einem Tipp zur richtigen Einstellung
 
@@ -182,7 +191,9 @@ Jeder Wechsel wird mit Uhrzeit und Grund protokolliert – z. B. *„VPN EIN ‚
 ist ein fremdes WLAN“* oder *„VPN AUS – WLAN ‚FRITZ!Box Zuhause‘ ist vertrauenswürdig“*. So weißt du
 immer, warum das VPN an oder aus ist.
 
-Das Protokoll bleibt auf dem Handy und wird nur im Arbeitsspeicher gehalten.
+Die letzten 100 Einträge werden auf dem Handy gespeichert und überstehen so einen Neustart der App
+(z. B. um zu sehen, warum der Dienst neu gestartet wurde). Das Protokoll ist nie in Sicherungen enthalten
+und verlässt nie das Handy.
 
 <br clear="right">
 
@@ -208,8 +219,17 @@ Alle Details: **[Ausführliche Anleitung](docs/ANLEITUNG.md)**
 ## Datenschutz & Berechtigungen
 
 VPN Warden hat **kein Tracking, keine Werbung, keine Analyse und kein Konto**. Nichts verlässt dein Handy
-außer deinem eigenen VPN-Verkehr – und, nur wenn du die optionale Update-Suche einschaltest, eine Anfrage pro Tag an GitHub. Deine WireGuard-Schlüssel sind von Cloud-Sicherungen und der
-Übertragung auf ein neues Handy ausgeschlossen.
+außer deinem eigenen VPN-Verkehr – und, nur wenn du die optionale Update-Suche einschaltest, eine Anfrage pro Tag an GitHub.
+
+Deine WireGuard-Schlüssel sind geschützt:
+
+- **Verschlüsselt gespeichert** – die Verbindungen werden mit AES-256-GCM verschlüsselt. Der Schlüssel
+  dazu liegt im **Android Keystore**, auf den meisten Handys in der Sicherheits-Hardware, und lässt sich
+  nicht aus dem Handy auslesen. Eine Kopie der App-Dateien ist damit wertlos.
+- **Keine Sicherungen** – von Cloud-Sicherungen und der Übertragung auf ein neues Handy ausgeschlossen.
+  Auf einem neuen Handy die Konfiguration einfach neu importieren (z. B. per QR-Code).
+- **Keine Screenshots** – der Editor, der den privaten Schlüssel zeigt, ist vor Screenshots,
+  Bildschirmaufnahmen und dem Vorschaubild unter „Zuletzt verwendet“ geschützt.
 
 | Berechtigung | Wofür |
 |---|---|
@@ -249,8 +269,14 @@ meisten Akku braucht der WireGuard-Tunnel, und dort ist `PersistentKeepalive` in
 der größte Faktor: `PersistentKeepalive = 25` sendet alle 25 Sekunden ein Paket, solange das Handy
 wach ist, und hält so das Mobilfunkmodul länger im stromhungrigen Zustand.
 Das brauchst du meist nur, wenn dein Handy *vom Server aus erreichbar* sein muss – zum normalen
-Surfen die Zeile löschen (oder `0` eintragen). Ist der Server nicht erreichbar, versucht die App es
-nach und nach nur noch alle 5 Minuten (mit Kill-Switch jede Minute).
+Surfen die Zeile löschen (oder `0` eintragen). Ohne Keepalive kann VPN Warden allerdings keinen toten
+Server erkennen (siehe *Dauerhaft aktiv*). Ist der Server nicht erreichbar, versucht die App es nach und
+nach nur noch alle 5 Minuten (mit Kill-Switch jede Minute, nach einer Stunde alle 2 Minuten).
+
+**Mein Server hängt an DynDNS – was passiert, wenn sich seine IP ändert?**
+Trage `PersistentKeepalive = 25` im Abschnitt `[Peer]` ein. Dann merkt VPN Warden innerhalb weniger
+Minuten, dass der Server nicht mehr antwortet, und verbindet neu – mit der neuen IP. Ohne Keepalive das
+VPN einmal aus- und wieder einschalten.
 
 **Brauche ich einen eigenen Server?**
 Ja – VPN Warden ist ein *Client*. Die App verbindet sich mit deinem eigenen WireGuard-Server (wg-easy, FRITZ!Box, OpenWrt, ein VPS …).
@@ -293,6 +319,8 @@ Voraussetzungen: JDK 17+, Android SDK (Plattform 36).
 ```bash
 ./gradlew assembleRelease
 ```
+
+Unit-Tests laufen mit `./gradlew testDebugUnitTest` (auch automatisch per GitHub Actions bei jedem Push).
 
 Ohne Signaturschlüssel entsteht eine **unsignierte** APK in `app/build/outputs/apk/release/`.
 Zum lokalen Signieren `keystore/release.jks` und `keystore/keystore.properties`
