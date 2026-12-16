@@ -104,6 +104,9 @@ hour without success); a network change triggers a new attempt right away.
 - Details for every connection: server, own address, DNS, routed networks
 - **Leak warning**: if a configuration doesn't send *all* traffic through the tunnel (e.g. `0.0.0.0/0`
   is missing from *AllowedIPs*), the app tells you exactly what goes around the VPN
+- **Fallback connections** (optional): if a connection fails, VPN Warden tries the others in the order of
+  your list (move them up and down). Back to the main connection either on the next **network change** or
+  **after a set time** (15 min … 2 h) – your choice. The kill switch only blocks once *all* connections failed.
 
 ### Automation – the right VPN in the right place
 
@@ -156,9 +159,10 @@ their traffic goes directly to the internet, everything else stays protected.
 - **Autostart** after rebooting the phone and after app updates
 - **Automatic reconnect** if the connection drops (2 s … 5 min back-off, 1 min with the kill switch)
 - **Detects a dead server** – WireGuard shows "connected" even when the server no longer answers
-  (e.g. a new IP behind DynDNS). With `PersistentKeepalive` in your configuration, VPN Warden notices the
-  missing handshake and reconnects, resolving the server name again – without a gap, via the kill-switch block.
-  Only checked while the screen is on, so it costs no battery in standby.
+  (e.g. a new IP behind DynDNS, server down, port blocked). VPN Warden notices when data goes out but
+  nothing comes back, and reconnects – resolving the server name again – or switches to a fallback
+  connection. Always without a gap, via the kill-switch block. Checked shortly after connecting, after a
+  network change and then every 5 minutes while the screen is on – no extra traffic, no battery in standby.
 - **Watchdog** every hour restarts the service if it was stopped anyway
 - Support for Android's **Always-on VPN**
 - A **permissions page** shows what is still missing and takes you to the right setting with one tap
@@ -259,14 +263,13 @@ goes to the WireGuard tunnel, and the biggest factor there is `PersistentKeepali
 configuration: `PersistentKeepalive = 25` sends a packet every 25 seconds whenever the phone is
 awake, keeping the mobile radio in its high-power state for longer. You usually
 only need it if your phone must be *reachable* from the server side; for normal browsing remove the
-line (or set it to `0`). Without it, VPN Warden can't detect a dead server, though (see
-*Always running*). With an unreachable server, reconnect attempts slow down to one every 5 minutes
+line (or set it to `0`). With an unreachable server, reconnect attempts slow down to one every 5 minutes
 (with the kill switch on: every minute, after an hour every 2 minutes).
 
 **My server is behind DynDNS – what happens when its IP changes?**
-Add `PersistentKeepalive = 25` to the `[Peer]` section. VPN Warden then notices within a few minutes
-that the server no longer answers and reconnects, looking up the new IP. Without keepalive, toggle the
-VPN off and on once.
+VPN Warden notices that the server no longer answers as soon as the phone sends data – usually within
+a few minutes – and reconnects, looking up the new IP. With a fallback connection set up, it switches to
+that one if the main server stays unreachable.
 
 **Do I need a server?**
 Yes – VPN Warden is a *client*. It connects to your own WireGuard server (wg-easy, FRITZ!Box, OpenWrt, a VPS …).

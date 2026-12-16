@@ -108,6 +108,10 @@ ohne Erfolg alle 2 Minuten); ein Netzwechsel löst sofort einen neuen Versuch au
 - Details zu jeder Verbindung: Server, eigene Adresse, DNS, geroutete Netze
 - **Leck-Warnung**: Schickt eine Konfiguration nicht den *gesamten* Verkehr durch den Tunnel (z. B. fehlt
   `0.0.0.0/0` bei den *AllowedIPs*), zeigt die App genau an, was am VPN vorbeigeht
+- **Ausweichverbindungen** (optional): Fällt eine Verbindung aus, versucht VPN Warden die anderen in der
+  Reihenfolge deiner Liste (nach oben/unten verschiebbar). Zurück zur Hauptverbindung geht es wahlweise beim
+  nächsten **Netzwechsel** oder **nach einer festen Zeit** (15 Min. … 2 Std.). Die Sperre greift erst, wenn
+  *alle* Verbindungen ausgefallen sind.
 
 ### Automatik – das richtige VPN am richtigen Ort
 
@@ -160,9 +164,10 @@ Ihr Verkehr geht direkt ins Internet, alles andere bleibt geschützt.
 - **Autostart** nach dem Neustart des Handys und nach App-Updates
 - **Automatische Neuverbindung** bei Abbruch (2 s … 5 min Abstand, mit Kill-Switch 1 min)
 - **Erkennt einen toten Server** – WireGuard zeigt „verbunden“, auch wenn der Server nicht mehr antwortet
-  (z. B. neue IP bei DynDNS). Steht `PersistentKeepalive` in deiner Konfiguration, bemerkt VPN Warden den
-  fehlenden Handshake und verbindet neu, wobei der Server-Name neu aufgelöst wird – ohne Lücke, über die
-  Sperre. Geprüft wird nur bei eingeschaltetem Bildschirm, im Standby kostet das keinen Akku.
+  (z. B. neue IP bei DynDNS, Server aus, Port gesperrt). VPN Warden merkt, wenn Daten rausgehen, aber nichts
+  zurückkommt, und verbindet neu – mit neu aufgelöstem Server-Namen – oder wechselt zur Ausweichverbindung.
+  Immer ohne Lücke, über die Sperre. Geprüft wird kurz nach dem Verbinden, nach einem Netzwechsel und
+  danach alle 5 Minuten bei eingeschaltetem Bildschirm – ohne zusätzlichen Verkehr, im Standby ohne Akku.
 - **Watchdog** stündlich startet den Dienst neu, falls er doch beendet wurde
 - Unterstützung für Androids **„Durchgehend aktives VPN“**
 - Die Seite **Berechtigungen** zeigt, was noch fehlt, und führt mit einem Tipp zur richtigen Einstellung
@@ -269,14 +274,13 @@ meisten Akku braucht der WireGuard-Tunnel, und dort ist `PersistentKeepalive` in
 der größte Faktor: `PersistentKeepalive = 25` sendet alle 25 Sekunden ein Paket, solange das Handy
 wach ist, und hält so das Mobilfunkmodul länger im stromhungrigen Zustand.
 Das brauchst du meist nur, wenn dein Handy *vom Server aus erreichbar* sein muss – zum normalen
-Surfen die Zeile löschen (oder `0` eintragen). Ohne Keepalive kann VPN Warden allerdings keinen toten
-Server erkennen (siehe *Dauerhaft aktiv*). Ist der Server nicht erreichbar, versucht die App es nach und
+Surfen die Zeile löschen (oder `0` eintragen). Ist der Server nicht erreichbar, versucht die App es nach und
 nach nur noch alle 5 Minuten (mit Kill-Switch jede Minute, nach einer Stunde alle 2 Minuten).
 
 **Mein Server hängt an DynDNS – was passiert, wenn sich seine IP ändert?**
-Trage `PersistentKeepalive = 25` im Abschnitt `[Peer]` ein. Dann merkt VPN Warden innerhalb weniger
-Minuten, dass der Server nicht mehr antwortet, und verbindet neu – mit der neuen IP. Ohne Keepalive das
-VPN einmal aus- und wieder einschalten.
+VPN Warden merkt, dass der Server nicht mehr antwortet, sobald das Handy Daten sendet – meist innerhalb
+weniger Minuten – und verbindet neu, mit der neuen IP. Ist eine Ausweichverbindung eingerichtet, wechselt
+die App dorthin, falls der Hauptserver nicht erreichbar bleibt.
 
 **Brauche ich einen eigenen Server?**
 Ja – VPN Warden ist ein *Client*. Die App verbindet sich mit deinem eigenen WireGuard-Server (wg-easy, FRITZ!Box, OpenWrt, ein VPS …).
