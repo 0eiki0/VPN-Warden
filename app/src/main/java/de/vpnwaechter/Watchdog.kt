@@ -10,7 +10,11 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
-/** Prüft regelmäßig, ob der Dienst noch läuft, und startet ihn notfalls neu. */
+/**
+ * Prüft stündlich, ob der Dienst noch läuft, und startet ihn notfalls neu. Häufiger ist unnötig:
+ * Der Vordergrund-Dienst startet nach einem Abbruch selbst neu (START_STICKY), und beim Wegwischen
+ * der App gibt es einen Sofort-Check ([Watchdog.kickSoon]).
+ */
 class WatchdogWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         val p = Prefs(applicationContext)
@@ -25,8 +29,9 @@ class WatchdogWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 object Watchdog {
     fun schedule(ctx: Context) {
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(
-            "watchdog", ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<WatchdogWorker>(15, TimeUnit.MINUTES).build()
+            // UPDATE: bestehende Planung (früher alle 15 Minuten) auf das neue Intervall umstellen
+            "watchdog", ExistingPeriodicWorkPolicy.UPDATE,
+            PeriodicWorkRequestBuilder<WatchdogWorker>(1, TimeUnit.HOURS).build()
         )
     }
 
