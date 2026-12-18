@@ -297,8 +297,9 @@ class MonitorService : Service() {
             // Neues Netz: alle Verbindungen bekommen eine neue Chance
             TunnelManager.resetFailures()
             if (TunnelManager.state.value == Tunnel.State.UP) {
-                // (greifen gleich die Regeln, wählen die ohnehin die Hauptverbindung)
-                val rulesWillConnect = prefs.rulesEnabled && !suppressRulesOnce
+                // (verbinden gleich die Regeln, wählen die ohnehin die Hauptverbindung)
+                val rulesWillConnect = prefs.rulesEnabled && !suppressRulesOnce &&
+                    Rules.decide(prefs, state).target is Target.Connect
                 if (onFallback() && prefs.returnMode == Prefs.RETURN_NET_CHANGE && !rulesWillConnect) {
                     TunnelManager.primary.value?.let { TunnelManager.up(it.id, str(R.string.r_return)) }
                 }

@@ -72,7 +72,7 @@ class AppState(private val ctx: Context) {
             profiles = profiles.map { if (it.id == id) it.copy(name = name.trim(), config = clean) else it }
             EventLog.add(str(R.string.log_changed, name.trim()))
             // läuft genau diese Verbindung gerade -> mit neuer Konfiguration neu aufbauen
-            if (TunnelManager.active.value?.id == id) TunnelManager.up(id, str(R.string.r_config_changed))
+            if (TunnelManager.active.value?.id == id) TunnelManager.reapply(str(R.string.r_config_changed))
         }
         return null
     }

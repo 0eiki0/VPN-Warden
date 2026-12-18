@@ -121,11 +121,20 @@ object TunnelManager {
         return parseConfig(lines.joinToString("\n"))
     }
 
+    /**
+     * Die laufende Verbindung mit geänderter Konfiguration bzw. Ausnahmen neu aufbauen. Läuft gerade
+     * eine Ausweichverbindung, bleibt sie das – die Hauptverbindung ändert sich dadurch nicht.
+     */
+    fun reapply(reason: String) = submit {
+        val active = _active.value ?: return@submit
+        val fresh = Prefs(appContext).profiles.find { it.id == active.id } ?: return@submit
+        if (!tryUp(fresh, reason) && shouldBlock()) blockNow(str(R.string.r_conn_failed))
+    }
+
     /** App-Ausnahmen geändert: laufenden Tunnel bzw. Sperre neu aufbauen. */
     fun applyExclusions(reason: String) {
-        val active = _active.value
         when {
-            active != null -> up(active.id, reason)
+            _active.value != null -> reapply(reason)
             _blocking.value -> submit {
                 try {
                     if (backend.getState(tunnel) == Tunnel.State.UP) backend.setState(tunnel, Tunnel.State.UP, blockConfig())

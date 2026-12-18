@@ -24,6 +24,7 @@ object ConfigCrypto {
     private const val IV_LEN = 12
     private const val TAG_BITS = 128
 
+    @Synchronized
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
