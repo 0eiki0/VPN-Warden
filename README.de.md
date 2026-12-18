@@ -318,7 +318,7 @@ Prüfen mit `apksigner verify --print-certs VPN-Warden-x.y.z.apk` oder mit einer
 
 ## Selbst bauen
 
-Voraussetzungen: JDK 17+, Android SDK (Plattform 36).
+Voraussetzungen: JDK 17+, Android SDK (Plattform 37.2).
 
 ```bash
 ./gradlew assembleRelease

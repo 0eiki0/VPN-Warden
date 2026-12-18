@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -13,7 +12,11 @@ val keystoreProps = Properties().apply {
 
 android {
     namespace = "de.vpnwaechter"
-    compileSdk = 36
+    // Neuere AndroidX-Bibliotheken verlangen die Unterversion 37.2 der Android-APIs.
+    // Nur zum Kompilieren – das Verhalten auf dem Handy bestimmt targetSdk.
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "de.vpnwaechter"
@@ -53,7 +56,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     lint { checkReleaseBuilds = false }
     packaging { jniLibs { useLegacyPackaging = true } }
@@ -63,9 +65,9 @@ dependencies {
     implementation("com.wireguard.android:tunnel:1.0.20260102")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.work:work-runtime-ktx:2.10.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation(platform("androidx.compose:compose-bom:2025.06.01"))
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
@@ -75,4 +77,9 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // org.json ist in Android eingebaut, in Unit-Tests (JVM) aber nur ein leerer Platzhalter
     testImplementation("org.json:json:20261213")
+}
+
+// Seit dem Android-Gradle-Plugin 9 ist Kotlin eingebaut; nur das Bytecode-Ziel wird hier festgelegt
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }

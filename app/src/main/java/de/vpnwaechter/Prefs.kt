@@ -41,7 +41,7 @@ class Prefs(context: Context) {
 
     init { migrate() }
 
-    private fun migrate() = synchronized(Prefs::class.java) {
+    private fun migrate(): Unit = synchronized(Prefs::class.java) {
         if (migrated) return
         // Version 1.x hatte nur eine Konfiguration -> als erste Verbindung übernehmen
         sp.getString("config", null)?.let { old ->
