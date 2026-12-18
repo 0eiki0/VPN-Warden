@@ -1,0 +1,36 @@
+# Dependabot checks weekly for new versions of the libraries and GitHub Actions used here
+# and opens a pull request for each update. The Build workflow then builds and tests it.
+# Nothing is merged or released automatically.
+version: 2
+updates:
+  # App libraries and Gradle plugins (app/build.gradle.kts, build.gradle.kts)
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      # WireGuard is kept on its own: its updates may contain security fixes and
+      # should never wait for or be mixed with other changes.
+      # The remaining libraries are bundled so they don't flood the PR list.
+      androidx-compose:
+        patterns: ["androidx.*", "org.jetbrains.kotlinx:*"]
+      build-tools:
+        patterns: ["com.android.*", "org.jetbrains.kotlin*"]
+      test:
+        patterns: ["junit:*", "org.json:*"]
+
+  # GitHub Actions in .github/workflows (pinned by commit SHA)
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
