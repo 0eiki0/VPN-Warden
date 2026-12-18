@@ -74,5 +74,5 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // org.json ist in Android eingebaut, in Unit-Tests (JVM) aber nur ein leerer Platzhalter
-    testImplementation("org.json:json:20250517")
+    testImplementation("org.json:json:20261213")
 }
