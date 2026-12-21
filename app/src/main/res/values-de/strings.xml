@@ -284,4 +284,6 @@
     <string name="r_return">zurück zur Hauptverbindung</string>
     <string name="log_dead">%1$s: Server antwortet nicht</string>
     <string name="err_conn_failed_named">%1$s: Verbindung fehlgeschlagen: %2$s</string>
+    <string name="perm_status_label">VPN-Warden-Status lesen</string>
+    <string name="perm_status_desc">Erlaubt der App zu sehen, ob dein VPN verbunden ist, wie die Verbindung heißt, in welchem Netz du bist (auch den WLAN-Namen) und wie viele Daten durch den Tunnel gehen. Keine Schlüssel oder Server-Adressen.</string>
 </resources>

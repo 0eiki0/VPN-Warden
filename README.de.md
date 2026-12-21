@@ -204,6 +204,15 @@ und verlässt nie das Handy.
 
 ---
 
+### Status für den Launcher
+
+Andere Apps können den VPN-Status anzeigen, z. B. [LumiLauncher](https://github.com/0eiki0/LumiLauncher) auf dem
+Homescreen. Dafür gibt es eine nur lesende Schnittstelle (`content://de.vpnwaechter.status`, Methode `status`), die
+durch die Berechtigung **„VPN-Warden-Status lesen“** geschützt ist. Android fragt dich, bevor eine App sie bekommt.
+Herausgegeben werden: Status, Name der Verbindung, aktuelles Netz (auch der WLAN-Name), ob die Automatik an ist,
+seit wann die Verbindung steht, empfangene und gesendete Daten und der letzte Handshake. **Nie** herausgegeben werden
+Schlüssel, Konfigurationen oder Server-Adressen.
+
 ## In 5 Minuten eingerichtet
 
 1. **APK installieren** (siehe [Download](#download)).

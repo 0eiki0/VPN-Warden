@@ -198,6 +198,14 @@ service was restarted). The log is never included in backups and never leaves th
 
 ---
 
+### Status for launchers
+
+Other apps can show the VPN status, e.g. [LumiLauncher](https://github.com/0eiki0/LumiLauncher) on the home screen.
+There is a read-only interface for that (`content://de.vpnwaechter.status`, method `status`), protected by the
+permission **“read VPN Warden status”**. Android asks you before an app gets it. It returns: state, connection name,
+current network (including the Wi‑Fi name), whether automation is on, since when the connection is up, bytes received
+and sent, and the latest handshake. Keys, configurations and server addresses are **never** shared.
+
 ## Getting started
 
 1. **Install** the APK (see [Download](#download)).

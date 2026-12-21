@@ -285,4 +285,6 @@
     <string name="r_return">back to the main connection</string>
     <string name="log_dead">%1$s: server not responding</string>
     <string name="err_conn_failed_named">%1$s: connection failed: %2$s</string>
+    <string name="perm_status_label">read VPN Warden status</string>
+    <string name="perm_status_desc">Lets the app see whether your VPN is connected, the connection name, the current network (including Wi‑Fi name) and how much data goes through the tunnel. No keys or server addresses.</string>
 </resources>

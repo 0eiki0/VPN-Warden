@@ -2,6 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Andere Apps (z. B. ein Launcher) dürfen den VPN-Status lesen, wenn der Nutzer es erlaubt -->
+    <permission
+        android:name="de.vpnwaechter.permission.READ_STATUS"
+        android:label="@string/perm_status_label"
+        android:description="@string/perm_status_desc"
+        android:icon="@drawable/ic_shield"
+        android:protectionLevel="dangerous" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -82,6 +90,13 @@
         <receiver
             android:name=".InstallReceiver"
             android:exported="false" />
+
+        <!-- Nur lesender VPN-Status für andere Apps, geschützt durch READ_STATUS -->
+        <provider
+            android:name=".StatusProvider"
+            android:authorities="de.vpnwaechter.status"
+            android:exported="true"
+            android:readPermission="de.vpnwaechter.permission.READ_STATUS" />
 
         <receiver
             android:name=".BootReceiver"
