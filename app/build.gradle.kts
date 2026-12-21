@@ -63,7 +63,7 @@ android {
 
 dependencies {
     implementation("com.wireguard.android:tunnel:1.0.20260102")
-    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
