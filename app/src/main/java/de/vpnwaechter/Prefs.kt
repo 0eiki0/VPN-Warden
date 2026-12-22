@@ -106,6 +106,9 @@ class Prefs(context: Context) {
             cache = (enc ?: json) to v
         }
 
+    fun observe(listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        sp.registerOnSharedPreferenceChangeListener(listener)
+
     /** Die auf der Startseite ausgewählte Verbindung (für manuelles Verbinden und Regeln „Ausgewählte“). */
     var selectedProfileId: String?
         get() = sp.getString("selected", null)
@@ -239,6 +242,9 @@ class Prefs(context: Context) {
         /** Verbindungen: verschlüsselt (ab 1.13) bzw. unverschlüsselt (bis 1.12, nur noch Übergang) */
         private const val KEY_ENC = "profilesEnc"
         private const val KEY_PLAIN = "profiles"
+
+        /** Einstellungen, die im Status für andere Apps vorkommen (siehe [StatusNotifier]). */
+        val STATUS_KEYS = setOf(KEY_ENC, KEY_PLAIN, "selected", "rulesEnabled")
 
         @Volatile private var migrated = false
         @Volatile private var decryptErrorLogged = false

@@ -206,6 +206,9 @@ permission **“read VPN Warden status”**. Android asks you before an app gets
 current network (including the Wi‑Fi name), whether automation is on, since when the connection is up, bytes received
 and sent, and the latest handshake. Keys, configurations and server addresses are **never** shared.
 
+When the status changes, VPN Warden announces it with `ContentResolver.notifyChange` on that address, so other apps
+don’t have to keep asking. The announcement itself contains no data.
+
 ## Getting started
 
 1. **Install** the APK (see [Download](#download)).

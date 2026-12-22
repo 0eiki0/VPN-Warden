@@ -16,6 +16,7 @@ import com.wireguard.android.backend.Tunnel
  * nie herausgegeben.
  *
  * Aufruf: `contentResolver.call(Uri.parse("content://de.vpnwaechter.status"), "status", null, null)`
+ * Änderungen (außer den Datenmengen) meldet [StatusNotifier] an alle, die die Adresse beobachten.
  * Antwort: siehe [StatusProvider.Snapshot.toBundle].
  */
 class StatusProvider : ContentProvider() {
@@ -23,6 +24,7 @@ class StatusProvider : ContentProvider() {
         const val PERMISSION = "de.vpnwaechter.permission.READ_STATUS"
         const val METHOD_STATUS = "status"
         const val API_VERSION = 1
+        val URI: Uri = Uri.parse("content://de.vpnwaechter.status")
     }
 
     enum class State(val key: String) {
@@ -54,6 +56,8 @@ class StatusProvider : ContentProvider() {
             putLong("tx", tx)
             putLong("handshake", handshake)
             putString("error", error)
+            // Änderungen werden über notifyChange gemeldet (siehe StatusNotifier), ständiges Nachfragen ist unnötig
+            putBoolean("push", true)
             putLong("at", System.currentTimeMillis())
         }
     }

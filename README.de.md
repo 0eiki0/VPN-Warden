@@ -213,6 +213,9 @@ Herausgegeben werden: Status, Name der Verbindung, aktuelles Netz (auch der WLAN
 seit wann die Verbindung steht, empfangene und gesendete Daten und der letzte Handshake. **Nie** herausgegeben werden
 Schlüssel, Konfigurationen oder Server-Adressen.
 
+Ändert sich der Status, meldet VPN Warden das über `ContentResolver.notifyChange` an die Adresse. Andere Apps müssen
+deshalb nicht ständig nachfragen. Die Meldung selbst enthält keine Daten.
+
 ## In 5 Minuten eingerichtet
 
 1. **APK installieren** (siehe [Download](#download)).

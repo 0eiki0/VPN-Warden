@@ -17,6 +17,7 @@ class App : Application() {
         EventLog.init(this)
         Notifications.createChannels(this)
         TunnelManager.init(this)
+        StatusNotifier.init(this)
         if (Prefs(this).serviceEnabled) Watchdog.schedule(this)
         if (Prefs(this).updateCheck) Updater.schedule(this)
     }
